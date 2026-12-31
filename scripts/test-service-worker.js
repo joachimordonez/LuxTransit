@@ -27,12 +27,12 @@ test('service worker caches only verified release assets, reuses bytes offline, 
   offline=true;assert.equal((await load(board)).status,200);assert.equal(requests.length,3);
   for(const lang of ['en','lb','fr','de']){
    const file='locales/'+lang+'.js';
-   const cached=await load(scope+file+'?v=15');
+   const cached=await load(scope+file+'?v=16');
    assert.equal(await cached.text(),raw(file).toString());
    const manifest=lang==='en'?'manifest.webmanifest':'manifest-'+lang+'.webmanifest';
    assert.equal(await (await load(scope+manifest)).text(),raw(manifest).toString());
   }
-  assert.equal(await (await load(scope+'i18n.js?v=15')).text(),raw('i18n.js').toString());
+  assert.equal(await (await load(scope+'i18n.js?v=16')).text(),raw('i18n.js').toString());
   assert.equal(requests.length,3,'language assets should require no network while offline');
   assert.equal((await load(dataURL('data/board-1.json',scope))).status,503);
   assert.equal(await load(scope+'data/board-0.json?v=wrong'),undefined);assert.equal(await load('https://outside.example/data/board-0.json'),undefined);

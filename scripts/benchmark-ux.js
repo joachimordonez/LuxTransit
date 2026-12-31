@@ -1,0 +1,21 @@
+import fs from 'node:fs';
+import {performance} from 'node:perf_hooks';
+import {searchStops} from '../dist/timetable.js';
+import {findJourneys} from '../dist/routing.js';
+import {fmtTime,fmtDate,fmtNumber} from '../dist/i18n.js';
+const read=n=>JSON.parse(fs.readFileSync(new URL('../dist/data/'+n+'.json',import.meta.url)));
+const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
+function measure(fn,n=9){fn();const samples=[];for(let i=0;i<n;i++){const start=performance.now();fn();samples.push(performance.now()-start);}return +median(samples).toFixed(2);}
+global.gc?.();
+const initial=process.memoryUsage().heapUsed;
+const startup=measure(()=>{read('catalog');read('stops');},15);
+const stops=read('stops'),catalog=read('catalog'),graph=read('routing'),rail=new Set(catalog.railStopIds);
+const name=s=>stops.findIndex(v=>v[1]===s);
+const query={from:name('Luxembourg, Gare Centrale'),to:name('Kleinbettingen, Gare'),date:'2026-12-31',seconds:16200,walk:true};
+const queries=['l','lu','lux','luxemb','luxembourg gare','nos','nospelt','esch gare','limpertsberg theater'];
+const stopSearch=measure(()=>{for(const q of queries)searchStops(stops,q,10,rail);},15);
+const routes=measure(()=>findJourneys(graph,catalog,query));
+const multimodal=measure(()=>findJourneys(graph,catalog,{...query,from:name('Nospelt, Beim Gliesener'),to:name('Limpertsberg, Theater (Bus)'),date:'2027-01-08',seconds:22020}),5);
+const formatting=measure(()=>{for(let i=0;i<100;i++){fmtTime(i*600);fmtDate('2026-12-31');fmtNumber(i);}},9);
+global.gc?.();const memory=process.memoryUsage();
+console.log(JSON.stringify({node:process.version,startupDataParseMs:startup,stopSearch9QueriesMs:stopSearch,directRouteMs:routes,multimodalRouteMs:multimodal,format300ValuesMs:formatting,retainedHeapMiB:+((memory.heapUsed-initial)/1048576).toFixed(2),rssMiB:+(memory.rss/1048576).toFixed(2)},null,2));

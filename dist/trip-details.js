@@ -1,6 +1,6 @@
-import {t,fmtDate,fmtTime,count as plural} from './i18n.js?v=15';
-import {fetchJSON} from './security.js?v=15';
-import {DAY,shiftDate,mode} from './timetable.js?v=15';
+import {t,fmtDate,fmtTime,count as plural} from './i18n.js?v=16';
+import {fetchJSON,sharedRoutingData} from './security.js?v=16';
+import {DAY,shiftDate,mode} from './timetable.js?v=16';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const kindName={bus:t('Bus'),tram:t('Tram'),train:t('Train'),other:t('Transport')};
@@ -20,7 +20,7 @@ export function fallbackTripRefs(graph,{rid,sid,scheduled,stopIndex,head}){
 export function createTripViewer(stops,catalog){
  const dialog=$('trip-dialog'),body=$('trip-body'),title=$('trip-title'),close=$('trip-close');let graphPromise=null,request=0,shapeCache=new Map(),resizeObserver=null,returnFocus=null;
  close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{request++;resizeObserver?.disconnect();resizeObserver=null;if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});});
- async function graph(){if(!graphPromise)graphPromise=fetchJSON('data/routing.json',{stops,catalog}).catch(e=>{graphPromise=null;throw e;});return graphPromise;}
+ async function graph(){if(!graphPromise)graphPromise=sharedRoutingData({stops,catalog}).catch(e=>{graphPromise=null;throw e;});return graphPromise;}
  async function shape(g,ti){const sid=g.tripShapes?.[ti];if(sid===undefined||sid<0)return null;const shard=Math.floor(sid/32);if(!shapeCache.has(shard))shapeCache.set(shard,fetchJSON('data/shape-'+shard+'.json').catch(()=>{shapeCache.delete(shard);return [];}));return (await shapeCache.get(shard))[sid%32]??null;}
  function timeLabel(base,t){const d=Math.floor(t/DAY);return fmtTime(t)+(d===0?'':(' · '+fmtDate(shiftDate(base,d))));}
  function drawMap(canvas,rows,points,boardPos,alightPos,color){

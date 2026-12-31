@@ -1,8 +1,8 @@
-import en from './locales/en.js?v=15';
-import lb from './locales/lb.js?v=15';
-import fr from './locales/fr.js?v=15';
-import de from './locales/de.js?v=15';
-import {readLocal,writeLocal} from './privacy.js?v=15';
+import en from './locales/en.js?v=16';
+import lb from './locales/lb.js?v=16';
+import fr from './locales/fr.js?v=16';
+import de from './locales/de.js?v=16';
+import {readLocal,writeLocal} from './privacy.js?v=16';
 export const messages=Object.freeze({en,lb,fr,de});
 export const locales=Object.freeze({en:'en-GB',lb:'lb-LU',fr:'fr-LU',de:'de-LU'});
 export function resolveLanguage(saved,preferred=[]){
@@ -38,14 +38,20 @@ export function lbDateFallback(date,options){
   if(options.year)chunks.push(String(day.getUTCFullYear()));
   return chunks.length?chunks.join(' '):day.getUTCDate()+'.'+(day.getUTCMonth()+1)+'.'+day.getUTCFullYear();
 }
-export function fmtNumber(value,options={},lang=language){return new Intl.NumberFormat(lang==='lb'&&!lbNative?'de-LU':locales[lang]??locales.en,options).format(value);}
+const formatterCache=new Map();
+function formatter(kind,locale,options){
+ const key=kind+':'+locale+':'+JSON.stringify(options);
+ if(!formatterCache.has(key)){formatterCache.set(key,new Intl[kind](locale,options));if(formatterCache.size>32)formatterCache.delete(formatterCache.keys().next().value);}
+ return formatterCache.get(key);
+}
+export function fmtNumber(value,options={},lang=language){return formatter('NumberFormat',lang==='lb'&&!lbNative?'de-LU':locales[lang]??locales.en,options).format(value);}
 export function count(n,one,many,lang=language){return t(n===1?one:many,{count:fmtNumber(n,{},lang)},lang);}
 export function fmtDate(date,options={year:'numeric',month:'short',day:'numeric'},lang=language){
   if(lang==='lb'&&!lbNative)return lbDateFallback(date,options);
-  return new Intl.DateTimeFormat(locales[lang]??locales.en,{...options,timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'));
+  return formatter('DateTimeFormat',locales[lang]??locales.en,{...options,timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'));
 }
 export function fmtTime(seconds,lang=language){
-  return new Intl.DateTimeFormat(locales[lang]??locales.en,{timeZone:'UTC',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(((seconds%86400+86400)%86400)*1000));
+  return formatter('DateTimeFormat',locales[lang]??locales.en,{timeZone:'UTC',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(((seconds%86400+86400)%86400)*1000));
 }
 export function relativeDay(offset){return offset===0?t('Today'):offset===1?t('Tomorrow'):t('+{count} days',{count:fmtNumber(offset)});}
 // Translate only the initial static DOM. Never translate subsequently rendered official GTFS names.

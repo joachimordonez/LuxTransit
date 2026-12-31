@@ -1,5 +1,5 @@
 // Security of links, timetable loading and local preferences. No external dependencies.
-import {DATA_ASSETS} from './data-manifest.js?v=15';
+import {DATA_ASSETS} from './data-manifest.js?v=16';
 export const APPROVED_HOSTS = Object.freeze(['www.mobiliteit.lu','mobiliteit.lu','data.public.lu','creativecommons.org']);
 export function approvedURL(value) {
   if(typeof value!=='string'||!value.startsWith('https://')||/[\s\\\x00-\x1f\x7f]/u.test(value))return null;
@@ -58,6 +58,7 @@ export function validateData(path,x,context={}) {
     check(arr(x.patterns,p=>tuple(p,2)&&arr(p[0],i=>int(i,0,x.stopCount-1),2,10000)&&arr(p[1],i=>int(i,0,3),p[0].length,p[0].length),1,50000)&&arr(x.profiles,p=>arr(p,i=>int(i,-604800,604800),4,20000)&&p.length%2===0&&p.every((t,i)=>i===0||t>=p[i-1]),1,50000),path);
     check(arr(x.trips,t=>tuple(t,6)&&int(t[0],0,x.patterns.length-1)&&int(t[1],0,x.profiles.length-1)&&int(t[2],0,routeCount-1)&&int(t[3],0,serviceCount-1)&&int(t[4],0,x.heads.length-1)&&seconds(t[5])&&x.profiles[t[1]].length===x.patterns[t[0]][0].length*2,1,500000),path);
     check(arr(x.minimum,seconds,x.stopCount,x.stopCount)&&arr(x.walk,row=>arr(row,w=>tuple(w,3)&&int(w[0],0,x.stopCount-1)&&seconds(w[1])&&int(w[2],0,10000),0,10000),x.stopCount,x.stopCount),path);
+    check(x.transferRules===undefined||arr(x.transferRules,row=>arr(row,r=>tuple(r,3)&&int(r[0],-1,routeCount-1)&&int(r[1],-1,routeCount-1)&&int(r[2],-1,604800),0,10000),x.stopCount,x.stopCount),path);
     check(x.tripShapes===undefined||arr(x.tripShapes,i=>int(i,-1,319999)&& (i<0||Object.hasOwn(DATA_ASSETS,'data/shape-'+Math.floor(i/32)+'.json')),x.trips.length,x.trips.length),path);
   }else if(path==='data/lines.json'){
     check(isObject(x)&&day(x.sourceDate)&&approvedURL(x.schoolSource)&&approvedURL(x.nightSource)&&arr(x.entries,e=>isObject(e)&&(e.rid===null||int(e.rid,0,routeCount-1))&&text(e.code)&&text(e.operator)&&category(e.category)&&boolean(e.restricted)&&arr(e.schools,text,0,5000)&&text(e.summary)&&urlOrBlank(e.url)&&arr(e.stops,i=>int(i,0,stopCount-1),0,50000)&&boolean(e.late),1,50000),path);
@@ -91,4 +92,11 @@ export async function fetchJSON(path,context={},options={}) {
     const bytes=await verifiedBytes(response,asset,options.cryptoImpl??globalThis.crypto);
     return validateData(path,JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),context);
   }catch(error){if(controller.signal.aborted)throw new Error('Timetable download timed out');throw error;}finally{clearTimeout(timer);}
+}
+
+// Shared, verified immutable graph for the line search and full-route viewer.
+let sharedGraph;
+export function sharedRoutingData(context={}){
+ if(!sharedGraph)sharedGraph=fetchJSON('data/routing.json',context).catch(error=>{sharedGraph=null;throw error;});
+ return sharedGraph;
 }

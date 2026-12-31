@@ -6,7 +6,8 @@ The PWA uses no browser testing dependency at runtime.
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import shutil
+import os
+from datetime import datetime, timezone
 import threading
 from playwright.sync_api import sync_playwright
 
@@ -35,17 +36,19 @@ def run():
     names={'en':'Plan a journey','lb':'Eng Rees plangen','fr':'Planifier un trajet','de':'Fahrt planen'}
     try:
         with sync_playwright() as pw:
-            chromium=shutil.which('chromium') or shutil.which('google-chrome')
+            chromium=os.environ.get('CHROMIUM_PATH')
             browser=pw.chromium.launch(executable_path=chromium,headless=True,args=['--no-sandbox'])
             for locale,expected in [('lb-LU','lb'),('fr-FR','fr'),('de-DE','de'),('es-ES','en')]:
                 ctx=browser.new_context(locale=locale,viewport={'width':375,'height':812})
                 page=ctx.new_page()
+                page.clock.install(time=datetime(2026,12,31,11,tzinfo=timezone.utc))
                 page.goto(url,wait_until='domcontentloaded')
                 page.locator(f'html[lang="{expected}"]').wait_for(state='attached')
                 assert page.locator('#page-title').inner_text()==names[expected]
                 ctx.close()
             ctx=browser.new_context(locale='en-GB',viewport={'width':375,'height':812})
             page=ctx.new_page()
+            page.clock.install(time=datetime(2026,12,31,11,tzinfo=timezone.utc))
             errors=[]
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto(url,wait_until='domcontentloaded')

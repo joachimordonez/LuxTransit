@@ -55,7 +55,7 @@ test('clear all deletes only personal transit keys, preserves preferences and at
  const s=storage();for(const key of PERSONAL_KEYS)writeLocal(key,['sample'],s);writeLocal('saveJourneyHistory',false,s);s.setItem('luxtransit.theme','og');s.setItem('other-app','keep');
  assert.ok(clearPersonalData(s));for(const key of PERSONAL_KEYS)assert.equal(readLocal(key,null,s),null);
  assert.equal(historyEnabled(s),false);assert.equal(s.getItem('luxtransit.theme'),'og');assert.equal(s.getItem('other-app'),'keep');
- const attempted=[];assert.equal(clearPersonalData({removeItem:k=>{attempted.push(k);if(k.endsWith('.favorites'))throw new Error('blocked');}}),false);assert.equal(attempted.length,4);
+ const attempted=[];assert.equal(clearPersonalData({removeItem:k=>{attempted.push(k);if(k.endsWith('.favorites'))throw new Error('blocked');}}),false);assert.equal(attempted.length,PERSONAL_KEYS.length);
 });
 test('HTML enforces restrictive CSP with external scripts, validated links and no inline handlers',()=>{
  const html=read('index.html').toString(),headers=read('_headers').toString();
@@ -63,6 +63,6 @@ test('HTML enforces restrictive CSP with external scripts, validated links and n
  for(const part of ["default-src 'none'","script-src 'self'","style-src 'self'","connect-src 'self'","worker-src 'self'","object-src 'none'","base-uri 'none'","form-action 'none'"])assert.ok(csp.includes(part),part);
  assert.ok(!csp.includes('unsafe-inline')&&!csp.includes('unsafe-eval'));assert.ok(html.indexOf('Content-Security-Policy')<html.indexOf('<script'));
  assert.doesNotMatch(html,/<script(?:\s[^>]*)?>\s*[^<\s]/i);assert.doesNotMatch(html,/\son[a-z]+\s*=|\sstyle\s*=/i);
- for(const match of html.matchAll(/<a\b[^>]*href="([^"]+)"/g))assert.ok(match[1]==='./'||approvedURL(match[1]),match[1]);
+ for(const match of html.matchAll(/<a\b[^>]*href="([^"]+)"/g))assert.ok(match[1]==='./'||match[1]==='#main-content'||approvedURL(match[1]),match[1]);
  assert.ok(headers.includes(csp)&&headers.includes('frame-ancestors')&&headers.includes('Permissions-Policy'));
 });

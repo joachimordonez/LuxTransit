@@ -1,11 +1,19 @@
 export const DAY=86400;
-export const luxClock=(now=new Date())=>{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Luxembourg',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(now).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));return {date:`${parts.year}-${parts.month}-${parts.day}`,time:`${parts.hour}:${parts.minute}`,seconds:Number(parts.hour)*3600+Number(parts.minute)*60+Number(parts.second)};};
+const clockFormatter=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Luxembourg',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+export const luxClock=(now=new Date())=>{const parts=Object.fromEntries(clockFormatter.formatToParts(now).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));return {date:`${parts.year}-${parts.month}-${parts.day}`,time:`${parts.hour}:${parts.minute}`,seconds:Number(parts.hour)*3600+Number(parts.minute)*60+Number(parts.second)};};
 const dayMillis=d=>Date.parse(`${d}T00:00:00Z`);
 export const shiftDate=(d,n)=>new Date(dayMillis(d)+n*86400000).toISOString().slice(0,10);
 export const daysBetween=(a,b)=>Math.round((dayMillis(a)-dayMillis(b))/86400000);
 export const mode=t=>t===0?'tram':t===2?'train':t===3?'bus':'other';
 export const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-export function searchStops(stops,query,limit=50,railIds=null){const q=fold(query), tokens=q.split(' ').filter(Boolean);if(!tokens.length)return[];return stops.map(stop=>{const name=fold(stop[1]);return {stop,score:name===q?0:name.startsWith(q)?(railIds?.has(stop[0])?1:2):tokens.every(t=>name.includes(t))?3:Infinity};}).filter(r=>Number.isFinite(r.score)).sort((a,b)=>a.score-b.score||a.stop[1].localeCompare(b.stop[1],'fr')).slice(0,limit).map(r=>r.stop);}
+const normalizedStops=new WeakMap(),stopCollator=new Intl.Collator('fr');
+export function searchStops(stops,query,limit=50,railIds=null){
+ const q=fold(query),tokens=q.split(' ').filter(Boolean);if(!tokens.length)return [];
+ let indexed=normalizedStops.get(stops);if(!indexed){indexed=stops.map(stop=>[stop,fold(stop[1])]);normalizedStops.set(stops,indexed);}
+ const matches=[];
+ for(const [stop,name] of indexed){const score=name===q?0:name.startsWith(q)?(railIds?.has(stop[0])?1:2):tokens.every(t=>name.includes(t))?3:Infinity;if(Number.isFinite(score))matches.push({stop,score});}
+ return matches.sort((a,b)=>a.score-b.score||stopCollator.compare(a.stop[1],b.stop[1])).slice(0,limit).map(r=>r.stop);
+}
 export function distance(lat1,lon1,lat2,lon2){const r=Math.PI/180;const dLat=(lat2-lat1)*r,dLon=(lon2-lon1)*r;const a=Math.sin(dLat/2)**2+Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLon/2)**2;return 6371000*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
 export function nextDepartures(groups,catalog,baseDate,seconds,filter='all',limit=100,line='',routeId=null){
  const anchor=daysBetween(baseDate,catalog.first);if(!Number.isFinite(anchor)||anchor<0||anchor>daysBetween(catalog.last,catalog.first))return[];
@@ -43,3 +51,10 @@ export function nearbyStops(stops,selected,radius=500,limit=24){
 }
 export function formatTime(absolute){const sec=((absolute%DAY)+DAY)%DAY;return `${String(Math.floor(sec/3600)).padStart(2,'0')}:${String(Math.floor(sec%3600/60)).padStart(2,'0')}`;}
 export function dayLabel(offset){return offset===0?'Today':offset===1?'Tomorrow':`+${offset} days`;}
+
+// Exact scheduled-second page cursors; search toward the requested side.
+export function pageJourneyRequest(context,journeys,direction){
+ const times=journeys.map(j=>context.arriveBy?j.arrival:j.departure);
+ const boundary=times.length?(direction<0?Math.min(...times):Math.max(...times)):(context.page?.boundary??context.seconds);
+ return {...context,seconds:boundary+direction,page:{direction:direction>0?1:-1,boundary}};
+}
