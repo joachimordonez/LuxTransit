@@ -6,6 +6,7 @@
 - Move theme bootstrap to a same-origin script; enforce restrictive CSP and provide optional static-host security headers.
 - Centralize timed, bounded timetable downloads with schema and SHA-256 version checks; use verified, versioned offline cache and an explicit update prompt.
 - Add regression/security tests, least-privilege CI, credential ignore rules, and vulnerability reporting guidance.
+- Verified live meta CSP and successful CI. Custom response security headers are not emitted by the current static host; GitHub branch protection requires owner-side repository administration.
 
 ## 2026-12-30 — OG appearance and update reliability
 - Added optional OG Fuchsia colors with locally saved theme preference.
