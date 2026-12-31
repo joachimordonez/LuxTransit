@@ -9,7 +9,8 @@ from pathlib import Path
 import os
 from datetime import datetime, timezone
 import threading
-from playwright.sync_api import sync_playwright
+import time
+from playwright.sync_api import sync_playwright, expect
 
 ROOT=Path(__file__).resolve().parents[1]
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -28,6 +29,14 @@ def layout(page, label):
       return {width:w,scroll:document.documentElement.scrollWidth,outside,clipped};
     }""")
     assert result['scroll']<=result['width']+2 and not result['outside'] and not result['clipped'], (label,result)
+
+def wait_for_service_worker(page):
+    deadline=time.monotonic()+60
+    while time.monotonic()<deadline:
+        if page.evaluate("() => navigator.serviceWorker.controller !== null"):
+            return
+        time.sleep(0.1)
+    raise AssertionError("Service worker did not assume control")
 
 def run():
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=str(ROOT/'dist')))
@@ -52,8 +61,8 @@ def run():
             errors=[]
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto(url,wait_until='domcontentloaded')
-            page.wait_for_function("() => navigator.serviceWorker.controller !== null",timeout=60000)
-            page.wait_for_function("() => !document.querySelector('#j-find').disabled",timeout=60000)
+            wait_for_service_worker(page)
+            expect(page.locator('#j-find')).to_be_enabled(timeout=60000)
             # Load public timetable resources once, then prove all languages and cached data work offline.
             page.locator('#view-departures').click()
             page.locator('#departures .departure-click').first.wait_for(timeout=60000)
@@ -72,7 +81,7 @@ def run():
                     page.locator('#language-choice').select_option(lang)
                 page.locator(f'html[lang="{lang}"]').wait_for(state='attached')
                 assert page.locator('#page-title').inner_text()==names[lang]
-                page.wait_for_function("() => !document.querySelector('#j-find').disabled",timeout=60000)
+                expect(page.locator('#j-find')).to_be_enabled(timeout=60000)
                 assert page.evaluate("JSON.parse(localStorage.getItem('luxtransit.language'))")==lang
                 for width in [320,375,768,1280]:
                     page.set_viewport_size({'width':width,'height':900})

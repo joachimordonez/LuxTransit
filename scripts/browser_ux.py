@@ -6,8 +6,8 @@ import os
 from pathlib import Path
 import threading
 import time
-from playwright.sync_api import sync_playwright
-from browser_i18n import QuietHandler, layout
+from playwright.sync_api import sync_playwright, expect
+from browser_i18n import QuietHandler, layout, wait_for_service_worker
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXED = datetime(2026, 12, 31, 11, 0, tzinfo=timezone.utc)
@@ -30,10 +30,10 @@ def run():
                 p.on('dialog', lambda d: d.accept())
                 start = time.perf_counter()
                 p.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='domcontentloaded')
-                p.wait_for_function("!document.querySelector('#j-find').disabled")
+                expect(p.locator('#j-find')).to_be_enabled(timeout=60000)
                 print(f'{width}px startup to planner ready: {(time.perf_counter()-start)*1000:.0f} ms')
                 assert not any('/data/board-' in url for url in paths), paths
-                p.wait_for_function("navigator.serviceWorker.controller !== null", timeout=60000)
+                wait_for_service_worker(p)
                 p.locator('#settings').click()
                 p.locator('#save-journey-history').uncheck()
                 p.locator('#close').click()
