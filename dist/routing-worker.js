@@ -1,0 +1,4 @@
+import {findJourneys} from './routing.js';
+let dataset=null;let pending=null;
+async function data(){if(dataset)return dataset;if(!pending){pending=Promise.all(['data/routing.json','data/catalog.json'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('Timetable data could not be loaded');return r.json();})).then(x=>dataset=x).catch(e=>{pending=null;throw e;});}return pending;}
+self.onmessage=async({data:msg})=>{if(msg.type!=='plan')return;try{self.postMessage({id:msg.id,type:'progress',message:dataset?'Calculating journey…':'Loading the route network…'});const [graph,catalog]=await data();self.postMessage({id:msg.id,type:'progress',message:'Calculating your journey…'});const journeys=findJourneys(graph,catalog,msg.options);self.postMessage({id:msg.id,type:'result',journeys});}catch(error){self.postMessage({id:msg.id,type:'error',message:error?.message||'Journey planning failed.'});}};
