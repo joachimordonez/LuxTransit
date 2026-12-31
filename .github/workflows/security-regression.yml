@@ -24,7 +24,7 @@ jobs:
           python3 scripts/build_asset_manifest.py
           git diff --exit-code -- dist/data-manifest.js
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - name: Check out source
