@@ -1,48 +1,112 @@
+<div align="center">
+
+<img src="dist/icon-512.png" alt="LuxTransit app icon" width="92">
+
 # LuxTransit
 
-A small local-first web app for bus, train and tram **scheduled** departures and journey planning in Luxembourg. It runs with plain browser JavaScript and static JSON; no package installation or server database is required.
+**Plan journeys across Luxembourg — on your device, at your pace.**
 
-## Run locally
+An independent, open-source public transport planner for buses, trains and trams.
 
-From this directory, run `python3 -m http.server 8080 --directory dist`, then open `http://localhost:8080`. Use an HTTPS origin or localhost for service workers and location. On supported Android browsers, the hosted version can be added to the home screen. See **Privacy and local storage** below. Offline availability depends on the browser/cache and the initial data load. Use HTTPS or localhost for the Web Crypto integrity checks.
+**[Open LuxTransit ↗](https://luxtransit-personal.endearingoatcake128.chatgpt.site)** · [Quick start](#quick-start) · [Contributing](#contributing)
 
-## Update the timetable
+![MIT license](https://img.shields.io/badge/license-MIT-2f6870)
+![Progressive Web App](https://img.shields.io/badge/web-PWA-2f6870)
+![No runtime dependencies](https://img.shields.io/badge/runtime_dependencies-0-2f6870)
+![Four languages](https://img.shields.io/badge/languages-LB%20%7C%20FR%20%7C%20DE%20%7C%20EN-2f6870)
 
-Download the new official GTFS ZIP from <https://data.public.lu/en/datasets/horaires-et-arrets-des-transport-publics-gtfs/>. Run `python3 scripts/build_data.py /path/to/gtfs.zip` followed by `python3 scripts/build_routing.py /path/to/gtfs.zip`, `python3 scripts/build_lines.py /path/to/gtfs.zip`, and `python3 scripts/build_trip_details.py /path/to/gtfs.zip`, then run `python3 scripts/build_asset_manifest.py` to regenerate the versioned SHA-256 manifest. The service worker's cache generation includes the data manifest fingerprint; for application-shell changes, bump the shared `?v=15` asset version consistently in HTML, module imports and `dist/sw.js`. The manifest must match the exact distributed JSON files. Run `npm test` (Node.js 18+) and `python3 -m unittest discover -s scripts -p 'test_*.py'`. Test assertions that check the exact feed counts or current sample date should be refreshed when the dataset changes.
+</div>
 
-Current bundled dataset: `gtfs-20261223-20270702.zip` (published December 24; December 23, 2026–July 2, 2027). Source: Administration des transports publics, licensed Creative Commons Attribution 4.0, <https://creativecommons.org/licenses/by/4.0/>. Data is transformed into stop-level schedule shards and calendar flags. Terminal stops and prohibited pickups are excluded; duplicate identical departure rows are combined. Any schedule changes after the feed was issued are not reflected.
+![LuxTransit journey planner showing three scheduled direct connections between Luxembourg Gare Centrale and Esch-sur-Alzette](docs/screenshots/journey-planner.jpg)
 
-The journey planner runs a connection-scan search in a browser Web Worker using agency service calendars, pickup/drop-off restrictions and generic same-stop transfer minimums. Nearby stops within 450 metres (straight-line) can be linked by estimated walking times; no pedestrian network is available. The planner searches up to 24 hours, suggests an earliest arrival and when available a direct or later alternative; between exact rail stations, it prioritizes the next three chronological direct train departures rather than dropping slower trains, and does not apply route-specific timed-transfer rules. It does not fetch live delays or cancellations or provide turn-by-turn navigation. A Mobiliteit API key would be needed for official live information (<https://data.public.lu/en/datasets/api-mobiliteit-lu/>).
+> **Scheduled data only:** LuxTransit currently uses official GTFS timetables, not live delays, cancellations or vehicle positions. For live information, consult [Mobilitéit](https://www.mobiliteit.lu/en/).
 
-## Line directory
-Official Mobilitéit school, night, and all-line directory metadata (retrieved December 30, 2026) is in `scripts/official-lines.json`. `build_lines.py` matches line code and operator against the GTFS and explicitly marks official-only night services. Two school pages did not contain extractable lines; 61 letter-coded RGTR services remain unclassified, not assumed to be school or regular lines. Confirmed school buses outside AVL and unclassified RGTR services are excluded from default journey planning; travellers can explicitly opt in. Timetables and late hours are scheduled only; no live delay feed is connected. Late hours are 22:00–06:00 Luxembourg local time.
+## What you can do
 
-## Full trip details and nearby departure filters
-Stop boards fall back to matching services within 500 metres (straight-line), labelled with the actual boarding stop and distance, when there are no matches at the selected stop. Selecting a mode clears a previously entered exact line. Every bundled departure time is linked to its exact scheduled trip(s), and each journey ride and line timetable departure opens the full origin-to-terminus stop timeline, with boarding stop highlighted. Official GTFS route geometry is simplified to 12 metres for a local north-up route diagram (no basemap or live positions). Simultaneous distinct route variants are selectable.
+| Feature | Description |
+| --- | --- |
+| Journey planner | Compare connections, departure and arrival times, and transfers. |
+| Departure boards | Find nearby stops, filter by transport type or line, and browse scheduled departures. |
+| Line directory | Explore bus, rail, tram, school and night services, with a rolling 24-hour view or a selected date. |
+| Full trip details | View the scheduled stop-by-stop timeline and route geometry where available. |
+| Personalize | Save stops and lines locally; choose light, dark, device-matching or OG Fuchsia appearance. |
+| Offline access | Install the PWA and revisit cached timetable data without a connection. Initial downloads require internet. |
+| Four languages | Lëtzebuergesch, Français, Deutsch and English. |
 
-## Familiar journey workflow
-The mobile layout has fixed bottom navigation, a compact journey form, public, train-only and school-only modes, and a travel-time dialog with departure/arrival options and quick times. Arrive-by is calculated using a reverse connection scan with the same timetable and transfer constraints; earlier/later controls shift the time query. Line search can filter by stop, date and time using scheduled boardable trips. Appearance follows the device by default, with a persistent light/dark override.
+## Explore the interface
 
-When both Line search date and time filters are unchecked, the list and selected stop timetable show scheduled departures in a rolling 24-hour window starting when the search is performed, with tomorrow’s departures grouped under their actual calendar date. A specific date still browses the selected calendar day.
+<table>
+  <tr>
+    <td width="50%" align="center"><b>Departure board</b></td>
+    <td width="50%" align="center"><b>Line search</b></td>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/departures.jpg"><img src="docs/screenshots/departures.jpg" alt="Departure board at Luxembourg Gare Centrale, showing transport filters and upcoming trains"></a></td>
+    <td><a href="docs/screenshots/line-search.jpg"><img src="docs/screenshots/line-search.jpg" alt="Line search showing T1 tram directions, departure stop and scheduled times"></a></td>
+  </tr>
+</table>
 
-Appearance settings include an optional OG Fuchsia light theme, inspired by the supplied Luxembourg transit colors, alongside the comfortable light/dark and device-matching modes. Theme choice is saved locally.
+<sub>Actual screenshots of the deployed app, captured 31 December 2026 using example routes. Times shown are illustrative scheduled results from that date, not current live information. Select an image to enlarge it.</sub>
 
-## Languages
-LuxTransit supports Lëtzebuergesch (lb), Français (fr), Deutsch (de) and English (en). On the first visit it selects the first supported browser language (including regional variants), otherwise English. Open **Data & app settings → Language** to switch. The setting is saved in this browser; switching reloads the app (unsaved form edits are not retained). All interface catalogs are shipped and precached with the app, so switching languages after the shell has installed requires no translation server or internet connection. Timetable data that has never been downloaded still requires a connection. Official stop, operator, destination and line names remain unchanged.
+## Quick start
 
-Dates, times and counts are formatted for the selected language without changing Luxembourg service-day or timezone calculations. The browser's native date/time pickers and permission dialogs may still use the browser/operating-system language. See [LOCALIZATION.md](LOCALIZATION.md) for translation maintenance, validation results and optional browser tests.
+**Use online:** [Launch LuxTransit](https://luxtransit-personal.endearingoatcake128.chatgpt.site) in your browser. On supported devices, install it from the browser's app or home-screen menu.
 
-## Privacy and local storage
+**Run locally:** Python 3 is sufficient to serve the prebuilt app. No dependency installation is needed.
 
-- Saved stops (`luxtransit.favorites`), saved lines (`luxtransit.lines`), the most recently selected departure stop (`luxtransit.lastStop`), and the last journey's two stop IDs (`luxtransit.lastJourney`) are kept in this browser's localStorage. The last journey is a convenience preference, not a cumulative history. Remembering the last journey is enabled by default to preserve the prior workflow; switch it off under **Data & app settings** to remove the previous journey and stop automatic saving. The privacy setting, appearance preference and language preference (`luxtransit.language`) are also stored locally.
-- **Clear all personal data** removes the four transit-data keys and clears current transit selections/results. It keeps the theme, language and journey-history preference, and leaves public timetable caches intact. Use the browser's site-data settings to remove everything, including the PWA cache and preferences. Data belongs to the browser profile/origin; other devices, backups, browser sync or OS facilities are outside the app's control.
-- The app requests device location (which may be precise, depending on browser and device) only after tapping a location button (subject to browser permission). Coordinates are used in memory to find nearby stops; neither coordinates nor the journey inputs are sent by the application to a server. Selecting the nearest stop may save that stop's ID under the normal local preferences. You can revoke location permission in browser settings. The browser/OS may use its own location service.
-- There is no app analytics, app account, or trip-query backend. The hosting platform/CDN still receives ordinary HTTP requests for public assets (including requested timetable shard names and request metadata such as IP addresses and browser headers) and may log or retain them under its own policies. A shard can correspond to a group of stops; no complete journey request or precise coordinate is included. We cannot control or promise the absence of platform logs. The hosted response may also set platform-level security/bot-mitigation cookies; LuxTransit itself does not set application cookies. If you follow an official external link, that destination handles the request under its own privacy policy.
-- Timetable files are cached by immutable content digest and the app shell is cached per release. The service worker fetches and verifies uncached public assets, uses cached copies offline, and discards prior release caches after activation. New releases install in the background; choose **Reload to update**, or close every app tab to allow activation. Dates outside the published timetable coverage are not offered as live information. SHA-256 is an integrity/version check, not an independent authenticity guarantee.
+```bash
+git clone https://github.com/joachimordonez/LuxTransit.git
+cd LuxTransit
+python3 -m http.server 8080 --directory dist
+```
 
-## Security and hosting
+Open [http://localhost:8080](http://localhost:8080). HTTPS or localhost is required for service workers, location and integrity checks.
 
-External links are HTTPS-only and limited to the exact approved official domains in `dist/security.js` and `scripts/url_policy.py`. The frontend checks data-driven links again at rendering and suppresses unsafe destinations. External links use no referrer and no opener. The restrictive CSP permits only same-origin scripts, styles, data and workers, without inline script or eval. A portable static-host header configuration is in `dist/_headers`; support is host dependent. On 31 December 2026 the published ChatGPT Site returned the HTML meta CSP and revalidation cache headers, but did not emit the custom CSP, Referrer-Policy, Permissions-Policy, HSTS or nosniff response headers from `_headers`. The app remains static; the other headers require a host supporting custom response headers. See [SECURITY.md](SECURITY.md) for reporting and verification, including the distinction between meta CSP and response headers.
+## Privacy by design
 
-## Open source
-Application code is available under the MIT license (see [LICENSE](LICENSE)). Official timetable data is separately attributed in [DATA-LICENSE.md](DATA-LICENSE.md). See [CHANGELOG.md](CHANGELOG.md) for user-facing updates. No API credentials, live personal data, or user favourites are part of the project.
+- No app accounts, in-app analytics or server-side journey planner.
+- Journey calculations and nearby-stop searches run in the browser.
+- Favourites and preferences remain in local storage; last-journey storage can be disabled.
+- Clear all personal transit data from Settings.
+- Hosting providers may still log ordinary web requests; no promise of anonymous or log-free hosting is made.
+
+Public timetable files are versioned and verified using SHA-256 integrity checks. See the [technical reference](docs/TECHNICAL.md#privacy-and-local-storage) and [security policy](SECURITY.md) for precise details, limitations and responsible vulnerability reporting.
+
+## How it works
+
+The app is built with plain JavaScript, HTML and CSS. Python scripts transform the official GTFS feed into static JSON timetable shards. A browser Web Worker performs connection-scan journey planning, while a service worker manages the app shell and cached public data.
+
+**Bundled timetable:** 23 December 2026 – 2 July 2027, published 24 December 2026. Schedule changes after publication are not reflected. Walking transfers are estimates, not pedestrian navigation.
+
+For full implementation details, timetable compilation, cache updates, test commands and hosting limitations, see **[the technical reference](docs/TECHNICAL.md)**.
+
+## Contributing
+
+Contributions and bug reports are welcome through [GitHub Issues](https://github.com/joachimordonez/LuxTransit/issues) and pull requests.
+
+Develop new features in English first, using translation keys from the outset. Test the functionality before localizing to French, German and Luxembourgish. See [AGENTS.md](AGENTS.md) and [LOCALIZATION.md](LOCALIZATION.md) for the development and translation workflow.
+
+Run tests before submitting changes (Node.js 18+ and Python 3):
+
+```bash
+npm test
+python3 -m unittest discover -s scripts -p 'test_*.py'
+```
+
+Do not include API credentials, private information or unnecessary dependencies. Report security issues through the process in [SECURITY.md](SECURITY.md).
+
+## Project status
+
+- [x] Scheduled journeys, departures and line timetables
+- [x] Offline caching and local preferences
+- [x] Four-language interface
+- [ ] Real-time API integration — pending API access and validation
+
+See the [changelog](CHANGELOG.md) for completed updates. Future API credentials must remain server-side.
+
+## License & attribution
+
+LuxTransit application code is licensed under the [MIT License](LICENSE). Official timetable data is provided by the **Administration des transports publics (ATP)** under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see [data attribution](DATA-LICENSE.md).
+
+LuxTransit is an independent open-source project and is not affiliated with or endorsed by Mobilitéit or the Luxembourg Public Transport Administration.
+
