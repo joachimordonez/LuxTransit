@@ -45,3 +45,7 @@ body{background:var(--bg);color:var(--ink)}.topbar{background:var(--panel);color
 :root[data-theme=og] body,:root[data-theme=og] dialog{color:var(--ink)}
 :root[data-theme=og] dialog{background:var(--panel)}
 :root[data-theme=og] .topbar{background-color:#d00070;color:#fff}
+/* Privacy and update controls use the existing theme tokens. */
+.privacy-option{margin:12px 0;align-items:center}
+.update-notice{position:fixed;z-index:20;bottom:80px;left:50%;transform:translateX(-50%);width:min(92%,480px);padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+.update-notice[hidden]{display:none}

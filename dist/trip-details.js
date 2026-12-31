@@ -1,4 +1,5 @@
-import {DAY,formatTime,shiftDate,mode} from './timetable.js';
+import {fetchJSON} from './security.js?v=11';
+import {DAY,formatTime,shiftDate,mode} from './timetable.js?v=11';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const kindName={bus:'Bus',tram:'Tram',train:'Train',other:'Transport'};
@@ -18,8 +19,8 @@ export function fallbackTripRefs(graph,{rid,sid,scheduled,stopIndex,head}){
 export function createTripViewer(stops,catalog){
  const dialog=$('trip-dialog'),body=$('trip-body'),title=$('trip-title'),close=$('trip-close');let graphPromise=null,request=0,shapeCache=new Map(),resizeObserver=null,returnFocus=null;
  close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{request++;resizeObserver?.disconnect();resizeObserver=null;if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});});
- async function graph(){if(!graphPromise)graphPromise=fetch('data/routing.json').then(r=>{if(!r.ok)throw Error('Data unavailable');return r.json();}).catch(e=>{graphPromise=null;throw e;});return graphPromise;}
- async function shape(g,ti){const sid=g.tripShapes?.[ti];if(sid===undefined||sid<0)return null;const shard=Math.floor(sid/32);if(!shapeCache.has(shard))shapeCache.set(shard,fetch('data/shape-'+shard+'.json').then(r=>{if(!r.ok)throw Error('No shape');return r.json();}).catch(()=>{shapeCache.delete(shard);return [];}));return (await shapeCache.get(shard))[sid%32]??null;}
+ async function graph(){if(!graphPromise)graphPromise=fetchJSON('data/routing.json',{stops,catalog}).catch(e=>{graphPromise=null;throw e;});return graphPromise;}
+ async function shape(g,ti){const sid=g.tripShapes?.[ti];if(sid===undefined||sid<0)return null;const shard=Math.floor(sid/32);if(!shapeCache.has(shard))shapeCache.set(shard,fetchJSON('data/shape-'+shard+'.json').catch(()=>{shapeCache.delete(shard);return [];}));return (await shapeCache.get(shard))[sid%32]??null;}
  function timeLabel(base,t){const d=Math.floor(t/DAY);return formatTime(t)+(d===0?'':(' · '+shiftDate(base,d)));}
  function drawMap(canvas,rows,points,boardPos,alightPos,color){
   const w=Math.max(200,canvas.clientWidth),h=canvas.clientHeight||230,scale=Math.min(window.devicePixelRatio||1,2);canvas.width=w*scale;canvas.height=h*scale;
@@ -60,5 +61,5 @@ export function createTripViewer(stops,catalog){
    await showTrip(g,refs[0],options,id);
   }catch{if(id===request)body.replaceChildren(el('p','muted','The route could not be loaded. Check your connection and try again.'));}
  }
- return {open};
+ return {open,clearPersonal(){request++;if(dialog.open)dialog.close();body.replaceChildren();returnFocus=null;}};
 }

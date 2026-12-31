@@ -1,4 +1,4 @@
-import {DAY,daysBetween,mode} from './timetable.js';
+import {DAY,daysBetween,mode} from './timetable.js?v=11';
 // Build the day's active connections for the requested 24-hour window. A run is
 // keyed by trip and service day, so overnight trips from yesterday remain valid.
 export function buildConnections(graph,catalog,date,seconds,hours=24){

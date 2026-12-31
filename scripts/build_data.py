@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Convert the official Luxembourg GTFS zip into small static departure shards."""
 import argparse, csv, io, json, zipfile, collections, datetime, pathlib, hashlib
-p=argparse.ArgumentParser(); p.add_argument('gtfs'); p.add_argument('--out',default='dist/data'); p.add_argument('--source',default='https://data.public.lu/en/datasets/horaires-et-arrets-des-transport-publics-gtfs/'); args=p.parse_args()
+from url_policy import require_url
+p=argparse.ArgumentParser(); p.add_argument('gtfs'); p.add_argument('--out',default='dist/data'); p.add_argument('--source',default='https://data.public.lu/en/datasets/horaires-et-arrets-des-transport-publics-gtfs/'); args=p.parse_args(); args.source=require_url(args.source)
 out=pathlib.Path(args.out); out.mkdir(parents=True,exist_ok=True)
 z=zipfile.ZipFile(args.gtfs)
 def read(n): return csv.DictReader(io.TextIOWrapper(z.open(n+'.txt'),encoding='utf-8-sig',newline=''))

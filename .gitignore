@@ -1,0 +1,27 @@
+node_modules/
+*.zip
+*.tar.gz
+.DS_Store
+# Local credentials and config — never commit these.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+id_ecdsa
+credentials.json
+credentials*.json
+secrets.json
+secrets/
+.npmrc
+.netrc
+.openai/
+__pycache__/
+.pytest_cache/
+*.log

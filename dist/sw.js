@@ -1,6 +1,52 @@
-const VERSION='luxtransit-20261223-v10';
-const SHELL=['./','./index.html','./style.css?v=10','./app.js?v=10','./timetable.js','./planner.js','./planner.css?v=10','./lines.css?v=10','./lines.js','./trip-details.js','./trip-details.css?v=10','./comfort.css?v=10','./routing.js','./routing-worker.js','./manifest.webmanifest','./icon.png','./icon-512.png','./data/stops.json','./data/catalog.json','./data/lines.json'];
-// Always fetch a coherent fresh shell on installation; never seed a new cache with old HTTP cache entries.
-self.addEventListener('install',event=>event.waitUntil(caches.open(VERSION).then(cache=>cache.addAll(SHELL.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('luxtransit-')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',event=>{const url=new URL(event.request.url);if(event.request.method!=='GET'||url.origin!==self.location.origin)return;const allowed=event.request.mode==='navigate'||/\/(?:data\/(?:board-\d+|shape-\d+|catalog|stops|routing|lines)\.json|style\.css|planner\.css|lines\.css|app\.js|timetable\.js|planner\.js|lines\.js|trip-details\.js|trip-details\.css|comfort\.css|routing\.js|routing-worker\.js|manifest\.webmanifest|icon(?:-512)?\.png|index\.html)$/.test(url.pathname);if(!allowed)return;event.respondWith((async()=>{const cache=await caches.open(VERSION);try{const response=await fetch(event.request,{cache:'no-cache'});if(response.ok&&!response.redirected&&(event.request.mode==='navigate'||!response.headers.get('content-type')?.includes('text/html')))try{await cache.put(event.request,response.clone());}catch{}return response;}catch{const saved=await cache.match(event.request);if(saved)return saved;if(event.request.mode==='navigate'){const shell=await cache.match('./');if(shell)return shell;}return new Response('Offline. This stop has not been loaded yet.',{status:503});}})());});
+import {DATA_RELEASE,DATA_ASSETS} from './data-manifest.js?v=11';
+import {dataURL,verifiedBytes} from './security.js?v=11';
+const VERSION='luxtransit-v11-'+DATA_RELEASE;
+const SHELL=['./','./index.html','./theme.js?v=11','./style.css?v=11','./app.js?v=11','./timetable.js?v=11','./planner.js?v=11','./planner.css?v=11','./lines.css?v=11','./lines.js?v=11','./trip-details.js?v=11','./trip-details.css?v=11','./comfort.css?v=11','./routing.js?v=11','./routing-worker.js?v=11','./security.js?v=11','./privacy.js?v=11','./data-manifest.js?v=11','./manifest.webmanifest','./icon.png','./icon-512.png'];
+const scope=self.registration.scope, shellURLs=new Set(SHELL.map(p=>new URL(p,scope).href));
+const pending=new Map();
+const assetURLs=new Map(Object.keys(DATA_ASSETS).map(p=>[dataURL(p,scope),p]));
+async function verifiedNetwork(request,path,cache){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+  try{
+    const response=await fetch(request,{signal:controller.signal,cache:'no-cache',redirect:'error'});
+    const asset=DATA_ASSETS[path],bytes=await verifiedBytes(response,asset);
+    // Construct an uncompressed, exact-byte response. Do not copy stale encoding headers.
+    const verified=new Response(bytes,{status:200,headers:{'Content-Type':'application/json; charset=utf-8','Content-Length':String(bytes.length),'X-Content-Type-Options':'nosniff'}});
+    try{await cache.put(request,verified.clone());}catch{}
+    return verified;
+  }finally{clearTimeout(timer);}
+}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(VERSION);
+  // All shell requests are same-origin, query-versioned and refreshed only on install.
+  await cache.addAll(SHELL.map(path=>new Request(new URL(path,scope),{cache:'reload',redirect:'error'})));
+  await Promise.all(['data/stops.json','data/catalog.json'].map(path=>verifiedNetwork(new Request(dataURL(path,scope)),path,cache)));
+  // Leave the currently running app intact until it is closed or the user explicitly updates.
+})()));
+self.addEventListener('message',event=>{if(event.data?.type==='ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting());});
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  await Promise.all((await caches.keys()).filter(k=>k.startsWith('luxtransit-')&&k!==VERSION).map(k=>caches.delete(k)));
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+  const request=event.request,url=new URL(request.url);
+  if(request.method!=='GET'||url.origin!==self.location.origin||!url.href.startsWith(scope))return;
+  const isNavigation=request.mode==='navigate'&&[new URL('./',scope).pathname,new URL('index.html',scope).pathname].includes(url.pathname);
+  const path=assetURLs.get(url.href),isShell=shellURLs.has(url.href);
+  if(!isNavigation&&!isShell&&!path)return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(VERSION);
+    if(isNavigation){const shell=await cache.match(new URL('./',scope));if(shell)return shell;}
+    const cached=await cache.match(request);
+    if(cached){
+      if(!path)return cached;
+      try{await verifiedBytes(cached.clone(),DATA_ASSETS[path]);return cached;}catch{await cache.delete(request).catch(()=>{});}
+    }
+    if(path){try{
+      if(!pending.has(url.href))pending.set(url.href,verifiedNetwork(request,path,cache).finally(()=>pending.delete(url.href)));
+      return (await pending.get(url.href)).clone();
+    }catch{return new Response('Timetable unavailable. Reconnect and retry.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}}
+    // Installation populated the coherent shell. Never add an unverified late response to it.
+    try{return await fetch(request,{redirect:'error'});}catch{return new Response('App asset unavailable. Reconnect and retry.',{status:503});}
+  })());
+});

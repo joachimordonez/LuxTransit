@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-31 — Security and privacy hardening
+- Enforce exact HTTPS domain allowlists during GTFS/line generation and link rendering; suppress unapproved links and send no referrer.
+- Add a journey-history opt-out and clear-all-personal-data control; document local storage, geolocation, public asset requests and potential host logs.
+- Move theme bootstrap to a same-origin script; enforce restrictive CSP and provide optional static-host security headers.
+- Centralize timed, bounded timetable downloads with schema and SHA-256 version checks; use verified, versioned offline cache and an explicit update prompt.
+- Add regression/security tests, least-privilege CI, credential ignore rules, and vulnerability reporting guidance.
+
 ## 2026-12-30 — OG appearance and update reliability
 - Added optional OG Fuchsia colors with locally saved theme preference.
 - Fixed device dark-mode override and prevented stale theme assets from mixing with the new page.
