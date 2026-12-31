@@ -1,6 +1,6 @@
 {
   "en": {
-    "unique_words": 423,
+    "unique_words": 439,
     "unmatched": {
       "LuxTransit": [
         "LuxTransit — journey planner",
@@ -30,7 +30,7 @@
     }
   },
   "lb": {
-    "unique_words": 454,
+    "unique_words": 486,
     "unmatched": {
       "LuxTransit": [
         "LuxTransit — journey planner",
@@ -142,11 +142,14 @@
       ],
       "Streckendonnéeën": [
         "The exact trip is not available in the downloaded route data. Check the official timetable for this service."
+      ],
+      "Reessich": [
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device; the app does not send coordinates or journey queries to a server. Hosting infrastructure may log normal requests and IP addresses."
       ]
     }
   },
   "fr": {
-    "unique_words": 461,
+    "unique_words": 487,
     "unmatched": {
       "LuxTransit": [
         "LuxTransit — journey planner",
@@ -180,7 +183,7 @@
     }
   },
   "de": {
-    "unique_words": 435,
+    "unique_words": 461,
     "unmatched": {
       "LuxTransit": [
         "LuxTransit — journey planner",
@@ -237,7 +240,8 @@
       "Browsereinstellungen": [
         "Could not save your language. Check your browser settings.",
         "Could not update browser storage. Check your browser settings.",
-        "Some browser storage could not be cleared. Check your browser settings."
+        "Some browser storage could not be cleared. Check your browser settings.",
+        "Could not save your journeys. Check your browser settings."
       ],
       "Browserspeicher": [
         "Could not update browser storage. Check your browser settings.",

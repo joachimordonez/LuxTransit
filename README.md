@@ -17,7 +17,7 @@ An independent, open-source public transport planner for buses, trains and trams
 
 </div>
 
-![LuxTransit journey planner showing three scheduled direct connections between Luxembourg Gare Centrale and Esch-sur-Alzette](docs/screenshots/journey-planner.jpg)
+![LuxTransit journey planner showing three scheduled direct connections between Luxembourg Gare Centrale and Kleinbettingen with a saved example journey](docs/screenshots/journey-planner.jpg)
 
 > **Scheduled data only:** LuxTransit currently uses official GTFS timetables, not live delays, cancellations or vehicle positions. For live information, consult [Mobilitéit](https://www.mobiliteit.lu/en/).
 
@@ -29,7 +29,7 @@ An independent, open-source public transport planner for buses, trains and trams
 | Departure boards | Find nearby stops, filter by transport type or line, and browse scheduled departures. |
 | Line directory | Explore bus, rail, tram, school and night services, with a rolling 24-hour view or a selected date. |
 | Full trip details | View the scheduled stop-by-stop timeline and route geometry where available. |
-| Personalize | Save stops and lines locally; choose light, dark, device-matching or OG Fuchsia appearance. |
+| Personalize | Save stops, lines and frequent journeys locally; rename, reorder and launch journeys with one tap; choose light, dark, device-matching or OG Fuchsia appearance. |
 | Offline access | Install the PWA and revisit cached timetable data without a connection. Initial downloads require internet. |
 | Four languages | Lëtzebuergesch, Français, Deutsch and English. |
 
@@ -46,7 +46,7 @@ An independent, open-source public transport planner for buses, trains and trams
   </tr>
 </table>
 
-<sub>Actual screenshots of the deployed app, captured 31 December 2026 using example routes. Times shown are illustrative scheduled results from that date, not current live information. Select an image to enlarge it.</sub>
+<sub>Actual application screenshots captured 31 December 2026 using example routes; the planner image shows the v0.3–0.4 preview. Times shown are illustrative scheduled results from that date, not current live information. Select an image to enlarge it.</sub>
 
 ## Quick start
 
@@ -66,7 +66,7 @@ Open [http://localhost:8080](http://localhost:8080). HTTPS or localhost is requi
 
 - No app accounts, in-app analytics or server-side journey planner.
 - Journey calculations and nearby-stop searches run in the browser.
-- Favourites and preferences remain in local storage; last-journey storage can be disabled.
+- Favourites, explicitly saved journeys and preferences remain in local storage; last-journey storage can be disabled.
 - Clear all personal transit data from Settings.
 - Hosting providers may still log ordinary web requests; no promise of anonymous or log-free hosting is made.
 
@@ -78,7 +78,7 @@ The app is built with plain JavaScript, HTML and CSS. Python scripts transform t
 
 **Bundled timetable:** 23 December 2026 – 2 July 2027, published 24 December 2026. Schedule changes after publication are not reflected. Walking transfers are estimates, not pedestrian navigation.
 
-For full implementation details, timetable compilation, cache updates, test commands and hosting limitations, see **[the technical reference](docs/TECHNICAL.md)**.
+For full implementation details, timetable compilation, cache updates, test commands and hosting limitations, see **[the technical reference](docs/TECHNICAL.md)**. See [routing accuracy](docs/ROUTING-ACCURACY.md) and [UX validation and benchmarks](docs/UX-VALIDATION.md) for the combined release candidate.
 
 ## Contributing
 
@@ -92,6 +92,8 @@ Run tests before submitting changes (Node.js 18+ and Python 3):
 npm test
 python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
+
+Optional development-only browser verification: install Playwright 1.51.0 and its Chromium browser, then run `python3 scripts/browser_i18n.py` and `python3 scripts/browser_ux.py`. No browser-test packages are shipped with the PWA.
 
 Do not include API credentials, private information or unnecessary dependencies. Report security issues through the process in [SECURITY.md](SECURITY.md).
 
@@ -109,4 +111,3 @@ See the [changelog](CHANGELOG.md) for completed updates. Future API credentials 
 LuxTransit application code is licensed under the [MIT License](LICENSE). Official timetable data is provided by the **Administration des transports publics (ATP)** under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see [data attribution](DATA-LICENSE.md).
 
 LuxTransit is an independent open-source project and is not affiliated with or endorsed by Mobilitéit or the Luxembourg Public Transport Administration.
-
