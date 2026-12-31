@@ -46,7 +46,7 @@ An independent, open-source public transport planner for buses, trains and trams
   </tr>
 </table>
 
-<sub>Actual application screenshots captured 31 December 2026 using example routes; the planner image shows the v0.3–0.4 preview. Times shown are illustrative scheduled results from that date, not current live information. Select an image to enlarge it.</sub>
+<sub>Actual application screenshots captured 31 December 2026 using example routes; the planner image shows the verified v0.3–0.4 preview. Times shown are illustrative scheduled results from that date, not current live information. Select an image to enlarge it.</sub>
 
 ## Quick start
 
@@ -78,7 +78,7 @@ The app is built with plain JavaScript, HTML and CSS. Python scripts transform t
 
 **Bundled timetable:** 23 December 2026 – 2 July 2027, published 24 December 2026. Schedule changes after publication are not reflected. Walking transfers are estimates, not pedestrian navigation.
 
-For full implementation details, timetable compilation, cache updates, test commands and hosting limitations, see **[the technical reference](docs/TECHNICAL.md)**. See [routing accuracy](docs/ROUTING-ACCURACY.md) and [UX validation and benchmarks](docs/UX-VALIDATION.md) for the combined release candidate.
+For full implementation details, timetable compilation, cache updates, test commands and hosting limitations, see **[the technical reference](docs/TECHNICAL.md)**. See [routing accuracy](docs/ROUTING-ACCURACY.md) and [UX validation and benchmarks](docs/UX-VALIDATION.md) for the combined release.
 
 ## Contributing
 

@@ -52,6 +52,6 @@ python3 scripts/browser_i18n.py
 ```
 This is not required for the PWA or its default dependency-free tests. When running against an expired timetable, update the dataset or use a test clock within its coverage.
 
-## v0.3–0.4 release-candidate validation (31 December 2026)
+## v0.3–0.4 validation (31 December 2026)
 
-The English feature/security tests ran before adapting French, German and Luxembourgish. All catalogs retain matching keys and placeholders; the local Hunspell report has been regenerated. The newly introduced Luxembourgish compound `Reessich` was not accepted by the available dictionary; its meaning is explicit in the sentence, but it requires native-speaker review. Spellchecker.lu's guidance on spelling and n-Reegel was consulted; the web checker was not used to certify all strings, and individual LOD entries could not be verified in this environment. See the [UX validation report](docs/UX-VALIDATION.md) for browser test status.
+The English feature/security tests ran before adapting French, German and Luxembourgish. All catalogs retain matching keys and placeholders; the local Hunspell report has been regenerated. The newly introduced Luxembourgish compound `Reessich` was not accepted by the available dictionary; its meaning is explicit in the sentence, but it requires native-speaker review. Spellchecker.lu's guidance on spelling and n-Reegel was consulted; the web checker was not used to certify all strings, and individual LOD entries could not be verified in this environment. The GitHub browser suite passed all four languages offline, preference persistence and four viewport widths (320/375/768/1280 px). See the [UX validation report](docs/UX-VALIDATION.md) for details.

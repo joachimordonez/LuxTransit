@@ -1,11 +1,11 @@
 # Changelog
 
-## 2026-12-31 — v0.3–0.4 release candidate: experience and performance
+## 2026-12-31 — v0.3–0.4: experience and performance
 - Save, rename, reorder, delete and launch up to 50 frequent journeys locally, independently of automatic last-journey history; add saved-stop and saved-line shortcuts.
 - Make the smaller-screen layouts more compact, keep 44px target sizes for frequently used controls, visible keyboard focus and a skip link, and respect reduced motion.
 - Defer departure boards until opened, index stop search and line variants, reuse locale formatters and verified route data, bound board and worker caches; route calculations remain in a worker.
 - Translate new features into all four languages, preserve official names, extend local-data deletion and update the app shell version to 16.
-- Add saved-journey and routing regressions, optional development-only browser CI, updated screenshot and [measured validation report](docs/UX-VALIDATION.md). Stable deployment is gated on browser regression results.
+- Add saved-journey and routing regressions, optional development-only browser CI, updated screenshot and [measured validation report](docs/UX-VALIDATION.md). Verified security, timetable integrity and browser regressions, including offline behavior and four-language mobile/desktop layouts, before release.
 
 ## 2026-12-31 — v0.2 routing accuracy
 - Preserve feasible labels by ride count; prevent walking from bypassing transfer minima or suppressing mode-restricted routes.
