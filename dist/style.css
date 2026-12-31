@@ -3,3 +3,5 @@
 
 /* Live departure status from the Mobiliteit proxy. */
 .deptime .live-time{color:var(--green)!important}.deptime .live-note{color:var(--muted);font-weight:600}.deptime .live-cancelled{color:#b42318!important}
+
+:root[data-theme=dark] .deptime .live-cancelled{color:#ff938e!important}@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-theme=og]) .deptime .live-cancelled{color:#ff938e!important}}
