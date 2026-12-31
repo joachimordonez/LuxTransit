@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-31 — Multilingual interface
+- Add Luxembourgish, French, German and English catalogs, browser-language detection, a persistent local language selector and translated PWA metadata.
+- Localize interface text, accessibility labels, date/time and count displays while retaining official timetable identifiers; include a Luxembourgish date fallback for browsers without locale data.
+- Precache all languages, maintain the restrictive CSP and verified timetable cache, and preserve theme and privacy preferences when switching languages.
+- Add catalog, storage, formatting and offline cache regression tests; check rendered narrow layouts and record Hunspell dictionary results and remaining unverified terminology.
+
 ## 2026-12-31 — Security and privacy hardening
 - Enforce exact HTTPS domain allowlists during GTFS/line generation and link rendering; suppress unapproved links and send no referrer.
 - Add a journey-history opt-out and clear-all-personal-data control; document local storage, geolocation, public asset requests and potential host logs.

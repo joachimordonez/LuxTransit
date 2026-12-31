@@ -1,7 +1,7 @@
-import {DATA_RELEASE,DATA_ASSETS} from './data-manifest.js?v=11';
-import {dataURL,verifiedBytes} from './security.js?v=11';
-const VERSION='luxtransit-v11-'+DATA_RELEASE;
-const SHELL=['./','./index.html','./theme.js?v=11','./style.css?v=11','./app.js?v=11','./timetable.js?v=11','./planner.js?v=11','./planner.css?v=11','./lines.css?v=11','./lines.js?v=11','./trip-details.js?v=11','./trip-details.css?v=11','./comfort.css?v=11','./routing.js?v=11','./routing-worker.js?v=11','./security.js?v=11','./privacy.js?v=11','./data-manifest.js?v=11','./manifest.webmanifest','./icon.png','./icon-512.png'];
+import {DATA_RELEASE,DATA_ASSETS} from './data-manifest.js?v=15';
+import {dataURL,verifiedBytes} from './security.js?v=15';
+const VERSION='luxtransit-v15-'+DATA_RELEASE;
+const SHELL=['./','./index.html','./theme.js?v=15','./i18n.js?v=15','./locales/en.js?v=15','./locales/lb.js?v=15','./locales/fr.js?v=15','./locales/de.js?v=15','./style.css?v=15','./app.js?v=15','./timetable.js?v=15','./planner.js?v=15','./planner.css?v=15','./lines.css?v=15','./lines.js?v=15','./trip-details.js?v=15','./trip-details.css?v=15','./comfort.css?v=15','./routing.js?v=15','./routing-worker.js?v=15','./security.js?v=15','./privacy.js?v=15','./data-manifest.js?v=15','./manifest.webmanifest','./manifest-lb.webmanifest','./manifest-fr.webmanifest','./manifest-de.webmanifest','./icon.png','./icon-512.png'];
 const scope=self.registration.scope, shellURLs=new Set(SHELL.map(p=>new URL(p,scope).href));
 const pending=new Map();
 const assetURLs=new Map(Object.keys(DATA_ASSETS).map(p=>[dataURL(p,scope),p]));

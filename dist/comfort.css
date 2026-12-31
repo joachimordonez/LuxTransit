@@ -49,3 +49,14 @@ body{background:var(--bg);color:var(--ink)}.topbar{background:var(--panel);color
 .privacy-option{margin:12px 0;align-items:center}
 .update-notice{position:fixed;z-index:20;bottom:80px;left:50%;transform:translateX(-50%);width:min(92%,480px);padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
 .update-notice[hidden]{display:none}
+
+/* Localized labels may be longer than the default English copy. */
+.view-tab,.travel-mode,.j-summary-footer,.dialog-actions button,.filter,.line-filter,.line-check,.board-actions button,.j-pagination button,.date-steps button,.quick-times button{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.view-tab svg,.travel-mode svg,.dialog-header .iconbutton{flex-shrink:0}
+.travel-mode span,.line-row-text,.j-leg-info,.j-summary-footer>span,.dialog-header h2,.j-results-heading>div,.boardtop,.board-plan-links button{min-width:0;overflow-wrap:anywhere}
+.j-summary-footer,.dialog-actions,.board-plan-links{flex-wrap:wrap}
+.theme-settings label{max-width:48%;overflow-wrap:anywhere}
+.theme-settings select{min-width:0}
+@media(max-width:760px){.time-dialog-fields,.line-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.line-controls label:first-child{grid-column:1/-1}.line-check{min-width:62px}.line-query-row .now-button{max-width:36%;white-space:normal;overflow-wrap:anywhere}.view-tab{min-height:48px}}
+@media(max-width:360px){.table-head,.dep-row{grid-template-columns:46px minmax(0,1fr) minmax(65px,auto)}.deptime{min-width:0}.board-actions{flex-wrap:wrap}.time-dialog-fields{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.journey-layout,.lines-layout,.layout{grid-template-columns:minmax(0,1fr)}.journey-form-panel,.journey-results,.line-finder,.line-detail,.sidebar,.board{min-width:0}.j-results-heading{flex-wrap:wrap}}

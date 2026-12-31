@@ -1,0 +1,262 @@
+{
+  "en": {
+    "unique_words": 423,
+    "unmatched": {
+      "LuxTransit": [
+        "LuxTransit — journey planner",
+        "LuxTransit home",
+        "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
+        "[manifest name]"
+      ],
+      "GTFS": [
+        "Official GTFS data",
+        "· CC BY 4.0 · processed GTFS timetable",
+        "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
+        "This service is in Mobilitéit’s official directory, but is not included in the downloaded GTFS timetable. Open the official timetable above for operating days, stops and times."
+      ],
+      "CN": [
+        "e.g. 643, E31, CN1"
+      ],
+      "Mobilitéit": [
+        "Check live information on Mobilitéit",
+        "For live delays and departure predictions in this app, we need an official Mobilitéit API key from"
+      ],
+      "AVL": [
+        "AVL school service · open to everyone."
+      ],
+      "Mobilitéit's": [
+        "This service is in Mobilitéit’s official directory, but is not included in the downloaded GTFS timetable. Open the official timetable above for operating days, stops and times."
+      ]
+    }
+  },
+  "lb": {
+    "unique_words": 454,
+    "unmatched": {
+      "LuxTransit": [
+        "LuxTransit — journey planner",
+        "LuxTransit home",
+        "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
+        "[manifest name]"
+      ],
+      "Reesplaner": [
+        "LuxTransit — journey planner",
+        "Journey planner"
+      ],
+      "Fuerplandonnéeën": [
+        "Scheduled data"
+      ],
+      "Reesoptiounen": [
+        "Journey options"
+      ],
+      "matsichen": [
+        "Include restricted / unclassified buses in public search"
+      ],
+      "Ëmstigen": [
+        "Scheduled routes with times and transfers."
+      ],
+      "Echtzäitdonnéeën": [
+        "Timetable-based journeys. Live delays and cancellations are not available.",
+        "Check live information on Mobilitéit"
+      ],
+      "GTFS": [
+        "Official GTFS data",
+        "· CC BY 4.0 · processed GTFS timetable",
+        "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
+        "This service is in Mobilitéit’s official directory, but is not included in the downloaded GTFS timetable. Open the official timetable above for operating days, stops and times."
+      ],
+      "Zäitauswiel": [
+        "Time selection",
+        "Time preference",
+        "Quick times"
+      ],
+      "B": [
+        "e.g. 643, E31, CN1"
+      ],
+      "CN": [
+        "e.g. 643, E31, CN1"
+      ],
+      "CC": [
+        "· CC BY 4.0 · processed GTFS timetable"
+      ],
+      "BY": [
+        "· CC BY 4.0 · processed GTFS timetable"
+      ],
+      "Reesufroen": [
+        "Saved stops, saved lines, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device; the app does not send coordinates or journey queries to a server. Hosting infrastructure may log normal requests and IP addresses."
+      ],
+      "API": [
+        "For live delays and departure predictions in this app, we need an official Mobilitéit API key from"
+      ],
+      "Browsermenü": [
+        "On Android, you can also use your browser's menu → Add to Home screen, where supported."
+      ],
+      "Homescreen": [
+        "On Android, you can also use your browser's menu → Add to Home screen, where supported."
+      ],
+      "Reesdatum": [
+        "Travel date"
+      ],
+      "Browserastellungen": [
+        "Could not save your language. Check your browser settings.",
+        "Could not update browser storage. Check your browser settings.",
+        "Some browser storage could not be cleared. Check your browser settings."
+      ],
+      "m": [
+        "{distance} m away",
+        "No matching departures at {stop}. Showing nearby stops within 500 m (straight-line distance).",
+        "Board at {stop} · {distance} m",
+        "Estimated {duration} · {distance} m straight-line"
+      ],
+      "Browserspäicher": [
+        "Could not update browser storage. Check your browser settings.",
+        "Some browser storage could not be cleared. Check your browser settings."
+      ],
+      "St": [
+        "{hours} h",
+        "{hours} h {minutes} min"
+      ],
+      "Schoulverbindung": [
+        "No school-only connection found within 24 hours. Check the school calendar or switch to public transport."
+      ],
+      "Schoulkalenner": [
+        "No school-only connection found within 24 hours. Check the school calendar or switch to public transport.",
+        "School bus · reserved for pupils. Runs according to the school calendar."
+      ],
+      "D'Fuerplandonnéeë": [
+        "The routing data may be unavailable. Check your connection and try again."
+      ],
+      "d'Zougangsbedéngungen": [
+        "The official directory classification could not be verified. Check eligibility and operating conditions before travelling."
+      ],
+      "Streckevariant": [
+        "Direction / route variant"
+      ],
+      "Fuerdeeg": [
+        "This service is in Mobilitéit’s official directory, but is not included in the downloaded GTFS timetable. Open the official timetable above for operating days, stops and times."
+      ],
+      "Fuerkalenner": [
+        "Checking service calendar…"
+      ],
+      "Stroosseverlaf": [
+        "Stop-to-stop diagram · road geometry unavailable"
+      ],
+      "Streckendonnéeën": [
+        "The exact trip is not available in the downloaded route data. Check the official timetable for this service."
+      ]
+    }
+  },
+  "fr": {
+    "unique_words": 461,
+    "unmatched": {
+      "LuxTransit": [
+        "LuxTransit — journey planner",
+        "LuxTransit home",
+        "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
+        "[manifest name]"
+      ],
+      "GTFS": [
+        "Official GTFS data",
+        "· CC BY 4.0 · processed GTFS timetable",
+        "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
+        "This service is in Mobilitéit’s official directory, but is not included in the downloaded GTFS timetable. Open the official timetable above for operating days, stops and times."
+      ],
+      "CN": [
+        "e.g. 643, E31, CN1"
+      ],
+      "Mobilitéit": [
+        "Check live information on Mobilitéit",
+        "For live delays and departure predictions in this app, we need an official Mobilitéit API key from",
+        "This service is in Mobilitéit’s official directory, but is not included in the downloaded GTFS timetable. Open the official timetable above for operating days, stops and times."
+      ],
+      "BY": [
+        "· CC BY 4.0 · processed GTFS timetable"
+      ],
+      "AVL": [
+        "AVL school service · open to everyone."
+      ],
+      "arr": [
+        "{time} arr."
+      ]
+    }
+  },
+  "de": {
+    "unique_words": 435,
+    "unmatched": {
+      "LuxTransit": [
+        "LuxTransit — journey planner",
+        "LuxTransit home",
+        "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
+        "[manifest name]"
+      ],
+      "ÖPNV": [
+        "Public transport",
+        "Luxembourg public transport · scheduled departures",
+        "No school-only connection found within 24 hours. Check the school calendar or switch to public transport."
+      ],
+      "Fahrplanverbindungen": [
+        "Scheduled routes with times and transfers."
+      ],
+      "Fahrplanbasierte": [
+        "Timetable-based journeys. Live delays and cancellations are not available."
+      ],
+      "GTFS": [
+        "Official GTFS data",
+        "· CC BY 4.0 · processed GTFS timetable",
+        "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
+        "This service is in Mobilitéit’s official directory, but is not included in the downloaded GTFS timetable. Open the official timetable above for operating days, stops and times."
+      ],
+      "CN": [
+        "e.g. 643, E31, CN1"
+      ],
+      "Mobilitéit": [
+        "Check live information on Mobilitéit",
+        "For live delays and departure predictions in this app, we need an official Mobilitéit API key from",
+        "This service is in Mobilitéit’s official directory, but is not included in the downloaded GTFS timetable. Open the official timetable above for operating days, stops and times."
+      ],
+      "CC": [
+        "· CC BY 4.0 · processed GTFS timetable"
+      ],
+      "BY": [
+        "· CC BY 4.0 · processed GTFS timetable"
+      ],
+      "Fahrplangültigkeit": [
+        "Timetable coverage"
+      ],
+      "Hostinganbieter": [
+        "Saved stops, saved lines, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device; the app does not send coordinates or journey queries to a server. Hosting infrastructure may log normal requests and IP addresses."
+      ],
+      "Darstellungs": [
+        "Turn this off to remove the previous journey and stop automatic journey saving. Clearing personal data keeps your appearance, language and privacy preferences."
+      ],
+      "Browsermenü": [
+        "On Android, you can also use your browser's menu → Add to Home screen, where supported."
+      ],
+      "Fahrplanupdate": [
+        "An app or timetable update is available."
+      ],
+      "Browsereinstellungen": [
+        "Could not save your language. Check your browser settings.",
+        "Could not update browser storage. Check your browser settings.",
+        "Some browser storage could not be cleared. Check your browser settings."
+      ],
+      "Browserspeicher": [
+        "Could not update browser storage. Check your browser settings.",
+        "Some browser storage could not be cleared. Check your browser settings."
+      ],
+      "Std": [
+        "{hours} h",
+        "{hours} h {minutes} min"
+      ],
+      "Routendaten": [
+        "The routing data may be unavailable. Check your connection and try again.",
+        "The exact trip is not available in the downloaded route data. Check the official timetable for this service."
+      ],
+      "AVL": [
+        "AVL school service · open to everyone."
+      ],
+      "Ank": [
+        "{time} arr."
+      ]
+    }
+  }
+}
