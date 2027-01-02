@@ -25,3 +25,10 @@ The API response contains only the bounded public departure fields needed by the
 `npm test` runs the dependency-free Worker and browser-client unit tests, including malformed requests, CORS, simulated limit exhaustion, cache TTL and failure, upstream 429 and app cooldown. The GitHub Actions browser script additionally exercises the scheduled fallback and repeat manual refresh without real API requests.
 
 References: [Cloudflare rate limiter](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/), [Cache API](https://developers.cloudflare.com/workers/runtime-apis/cache/), [secret preservation](https://developers.cloudflare.com/workers/configuration/secrets/).
+
+## Production verification — 2 January 2027
+
+- GitHub Actions [quota release verification](https://github.com/joachimordonez/LuxTransit/actions/runs/53314257041): 71/71 Node tests, 4/4 Python tests, unchanged generated GTFS manifest, and all three browser suites passed before deployment.
+- Cloudflare version 4 (`4aa5ce5d-9900-4ae3-8c5a-63d38cf2b022`) was deployed to 100% of traffic. Both native rate-limit bindings and the inherited `secret_text` binding were verified by name/type only. Previous rollback version: `fddbcf36-7cfd-4727-9e0c-45ddfdd5b1fd`.
+- Production curl smoke test for Gare Centrale: HTTP 200 / `MISS` with 20 departures, followed by HTTP 200 / `HIT` with the identical sanitized response. The real workers.dev endpoint therefore demonstrated shared caching in the tested location. The public response contained only the Departure array and approved transport fields. Duplicate stop IDs returned 400; an unapproved origin returned 403. No real request burst was generated; 429 exhaustion and cooldown behavior are verified using deterministic tests.
+- Enabled and read back Cloudflare's query-string redaction for logs and traces, preserving existing log enablement and sampling. No secret value or raw upstream response was retrieved or written to application logs. Normal infrastructure metadata such as an IP address may still be processed; redaction is not a guarantee of anonymity.
