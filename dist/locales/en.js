@@ -334,5 +334,22 @@ export default {
   "Check up to four boarding stops for delays and cancellations. Arrival and transfer times remain scheduled.": "Check up to four boarding stops for delays and cancellations. Arrival and transfer times remain scheduled.",
   "Checking live departures…": "Checking live departures…",
   "Live departure updates found at {time} on {date}. Arrivals and transfers remain scheduled.": "Live departure updates found at {time} on {date}. Arrivals and transfers remain scheduled.",
-  "No matching live updates available. Showing scheduled times.": "No matching live updates available. Showing scheduled times."
+  "No matching live updates available. Showing scheduled times.": "No matching live updates available. Showing scheduled times.",
+  "Night buses": "Night buses",
+  "Late hours (22:00–06:00)": "Late hours (22:00–06:00)",
+  "Delayed or cancelled only": "Delayed or cancelled only",
+  "Live delays and cancellations are available in Now mode.": "Live delays and cancellations are available in Now mode.",
+  "App version": "App version",
+  "Live updates: {matched} matched · {delayed} delayed · {cancelled} cancelled": "Live updates: {matched} matched · {delayed} delayed · {cancelled} cancelled",
+  "No matching live predictions for these stops or filters. Scheduled does not mean on time.": "No matching live predictions for these stops or filters. Scheduled does not mean on time.",
+  "Live service unavailable. Scheduled does not mean on time.": "Live service unavailable. Scheduled does not mean on time.",
+  "No confirmed delays or cancellations in the matched departures. Other services may be affected.": "No confirmed delays or cancellations in the matched departures. Other services may be affected.",
+  "No verified delayed departures can be shown.": "No verified delayed departures can be shown.",
+  "On time": "On time",
+  "Showing {count} departure": "Showing {count} departure",
+  "Showing {count} departures": "Showing {count} departures",
+  "Tap to check live delay and cancellation information.": "Tap to check live delay and cancellation information.",
+  "Live checks are available from 15 minutes before now to two hours ahead. These journeys are scheduled only.": "Live checks are available from 15 minutes before now to two hours ahead. These journeys are scheduled only.",
+  "For current delays and cancellations, open the stop departure board in Now mode.": "For current delays and cancellations, open the stop departure board in Now mode.",
+  "Timetable + live": "Timetable + live"
 };

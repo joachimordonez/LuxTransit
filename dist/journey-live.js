@@ -1,5 +1,5 @@
-import {DAY,daysBetween,nextDepartures} from './timetable.js?v=20';
-import {liveStopId,annotateLiveDepartures} from './live-departures.js?v=20';
+import {DAY,daysBetween,nextDepartures} from './timetable.js?v=21';
+import {liveStopId,annotateLiveDepartures} from './live-departures.js?v=21';
 
 // Only check boardings close to the current time; no automatic polling or full
 // journey request. Reuse the board cache (including shared quota cooldown).

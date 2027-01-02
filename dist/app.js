@@ -1,12 +1,13 @@
-import {t,fmtNumber,fmtDate,fmtTime,count as plural,relativeDay,language,saveLanguage,translateStaticUI} from './i18n.js?v=20';
-import {fetchJSON,validateData,secureExternalLink} from './security.js?v=20';
-import {readLocal as load,writeLocal as save,historyEnabled,setHistoryEnabled,clearPersonalData,removeLocal} from './privacy.js?v=20';
-import {luxClock,fold,searchStops,distance,nextDepartures,DAY,shiftDate,nearbyStops} from './timetable.js?v=20';
-import {initPlanner} from './planner.js?v=20';
-import {initLines} from './lines.js?v=20';
-import {createLiveCache,mergeLiveBoard,LIVE_LOOKBACK} from './live-departures.js?v=20';
-import {createTripViewer} from './trip-details.js?v=20';
+import {t,fmtNumber,fmtDate,fmtTime,count as plural,relativeDay,language,saveLanguage,translateStaticUI} from './i18n.js?v=21';
+import {fetchJSON,validateData,secureExternalLink} from './security.js?v=21';
+import {readLocal as load,writeLocal as save,historyEnabled,setHistoryEnabled,clearPersonalData,removeLocal} from './privacy.js?v=21';
+import {luxClock,fold,searchStops,distance,nextDepartures,DAY,shiftDate,nearbyStops} from './timetable.js?v=21';
+import {initPlanner} from './planner.js?v=21';
+import {initLines} from './lines.js?v=21';
+import {createLiveCache,mergeLiveBoard,LIVE_LOOKBACK,liveSummary,affectedDeparture} from './live-departures.js?v=21';
+import {createTripViewer} from './trip-details.js?v=21';
 translateStaticUI();
+document.getElementById('app-release').textContent='21';
 const $=id=>document.getElementById(id); const els={search:$('search'),results:$('results'),fav:$('favorites'),favEmpty:$('fav-empty'),favCount:$('fav-count'),star:$('favorite'),name:$('board-name'),sub:$('board-sub'),list:$('departures'),status:$('board-status'),searchStatus:$('search-status'),date:$('date'),time:$('time'),more:$('more')};
 const state={stops:[],catalog:null,selected:null,groups:null,filter:'all',planning:false,visible:12,queryMode:'popular',near:[],request:0,loading:false,error:null,routeId:null,renderId:0};
 const TYPE={bus:t('Bus'),tram:t('Tram'),train:t('Train'),other:t('Transport')};const POPULAR=['Luxembourg, Gare Centrale','Luxembourg, Gare Centrale (Tram)','Luxembourg, Gare Centrale routière','Esch-sur-Alzette, Gare','Luxembourg, Hamilius','Kirchberg, Luxexpo'];
@@ -40,10 +41,10 @@ async function renderDepartures(){
  scope.hidden=true;
  if(!ref){showState(t('Choose a date and time to see departures.'));return;}
  const cat=state.catalog;if(ref.date<cat.first||ref.date>cat.last){showState(t('This date falls outside the available timetable ({first} to {last}).',{first:fmtDate(cat.first),last:fmtDate(cat.last)}));return;}
- const filter=state.filter,line=$('board-line').value.trim(),routeId=state.routeId;
- const matching=groups=>nextDepartures(groups,cat,ref.date,ref.seconds,filter,150,line,routeId);
+ const filter=state.filter,line=$('board-line').value.trim(),routeId=state.routeId,affectedOnly=!state.planning&&$('board-delayed-only').checked;
+ const matching=groups=>nextDepartures(groups,cat,ref.date,ref.seconds,filter,affectedOnly?4000:150,line,routeId);
  let departures=matching(state.groups).map(x=>({...x,stop:selected,meters:0}));let nearby=false;
- let nearbyFailures=0;
+ let nearbyFailures=0,summary={matched:0,delayed:0,cancelled:0};
  const liveEligible=!state.planning&&selected&&!$('departure-view').hidden;
  const liveRecord=liveEligible?liveCache.get(selected):null;
  if(liveRecord?.status==='loading'&&!liveRecord.refreshScheduled){
@@ -57,9 +58,11 @@ async function renderDepartures(){
   const start=ref.seconds-LIVE_LOOKBACK;
   const recent=nextDepartures(state.groups,cat,ref.date,start,filter,2000,line,routeId).filter(x=>x.absolute<ref.seconds);
   const all=nextDepartures(state.groups,cat,ref.date,start,'all',4000);
-  departures=mergeLiveBoard([...recent.map(x=>({...x,stop:selected,meters:0})),...departures],liveRecord.departures,ref.date,ref.seconds,all);
+  departures=mergeLiveBoard([...recent.map(x=>({...x,stop:selected,meters:0})),...departures],liveRecord.departures,ref.date,ref.seconds,all,affectedOnly?4000:150);
  }
- if(!departures.length&&selected){
+ summary=liveSummary(departures);
+ if(affectedOnly)departures=departures.filter(affectedDeparture).slice(0,150);
+ if(!departures.length&&selected&&!affectedOnly){
   // Stops for different transport modes at the same interchange have different GTFS IDs.
   // Show the actual nearby boarding stop rather than implying service at the selected stop.
   showState(t('Looking for matching departures at nearby stops…'));
@@ -72,10 +75,19 @@ async function renderDepartures(){
  if(renderId!==state.renderId)return;
  if(nearby||!liveEligible)els.sub.textContent=t("Scheduled departures");
  else if(liveRecord?.status==='loading')els.sub.textContent=t("Loading live data…");
- else if(liveRecord?.status==='ready'&&departures.slice(0,state.visible).some(x=>x.live))
+ else if(liveRecord?.status==='ready'&&summary.matched)
   els.sub.textContent=t("Live data · checked at {time}",{time:fmtTime(luxClock(new Date(liveRecord.checkedAt)).seconds)});
  else els.sub.textContent=t("Scheduled departures · live updates unavailable");
+ const liveStatus=$('board-live-summary');
+ if(!liveEligible)liveStatus.textContent=t('Live delays and cancellations are available in Now mode.');
+ else if(liveRecord?.status==='loading')liveStatus.textContent=t('Loading live data…');
+ else if(summary.matched&&!nearby)liveStatus.textContent=t('Live updates: {matched} matched · {delayed} delayed · {cancelled} cancelled',{matched:fmtNumber(summary.matched),delayed:fmtNumber(summary.delayed),cancelled:fmtNumber(summary.cancelled)});
+ else liveStatus.textContent=liveRecord?.status==='ready'?t('No matching live predictions for these stops or filters. Scheduled does not mean on time.'):t('Live service unavailable. Scheduled does not mean on time.');
  els.list.replaceChildren();
+ if(affectedOnly&&!departures.length){
+  showState(liveRecord?.status==='loading'?t('Loading live data…'):summary.matched?t('No confirmed delays or cancellations in the matched departures. Other services may be affected.'):t('No verified delayed departures can be shown.'));
+  return;
+ }
  if(!departures.length&&nearbyFailures){showState(t('Some nearby departure boards could not be loaded. Check your connection and tap Refresh.'));return;}
  if(!departures.length){showState(t('No scheduled departures match this filter at this stop or nearby in the next 72 hours. Try a different line, stop or date.'));const reset=node('button','secondary board-reset',t('Clear filters'));reset.type='button';reset.addEventListener('click',()=>{clearLine();setFilter('all');renderDepartures();});if(filter!=='all'||line)els.list.append(reset);return;}
  for(const x of departures.slice(0,state.visible)){
@@ -94,19 +106,20 @@ async function renderDepartures(){
    timeBox.append(node('small','',t('Scheduled {time}',{time:scheduledTime})));
   }else if(x.live&&x.live.delayMinutes!==0){
    const delayKey=x.live.delayMinutes>0?'{minutes} min late':'{minutes} min early';
-   timeBox.append(node('strong','live-time',actualTime));
+   timeBox.append(node('strong',x.live.delayMinutes>0?'live-time live-delayed':'live-time',actualTime));
    timeBox.append(node('small','live-note',t('Scheduled {time}',{time:scheduledTime})+' · '+t(delayKey,{minutes:fmtNumber(Math.abs(x.live.delayMinutes))})));
   }else if(state.planning){timeBox.append(node('strong','',time));timeBox.append(node('small','',fmtDate(shiftDate(ref.date,dateOffset))));}
-  else{const label=dateOffset===0&&delta<60?delta<=0?t('Due'):t('{minutes} min',{minutes:fmtNumber(delta)}):time;timeBox.append(node('strong','',label));timeBox.append(node('small','',x.live?t('Live · {time}',{time:actualTime}):dateOffset?`${relativeDay(dateOffset)} · ${time}`:label===time?t('Scheduled'):time));}
-  row.setAttribute('aria-label',t('{line} to {destination}, {time}, board at {stop}. View full route',{line:x.line,destination:x.head,time:x.live?.cancelled?t('Cancelled, scheduled {time}',{time:scheduledTime}):actual!==null?t('Live · {time}',{time:actualTime})+(x.live.delayMinutes?' · '+t('Scheduled {time}',{time:scheduledTime}):''):time,stop:x.stop[1]}));
+  else{const label=dateOffset===0&&delta<60?delta<=0?t('Due'):t('{minutes} min',{minutes:fmtNumber(delta)}):time;timeBox.append(node('strong','',label));timeBox.append(node('small','',x.live?t('Live · {time}',{time:actualTime})+' · '+t('On time'):dateOffset?`${relativeDay(dateOffset)} · ${time}`:label===time?t('Scheduled'):time));}
+  row.setAttribute('aria-label',t('{line} to {destination}, {time}, board at {stop}. View full route',{line:x.line,destination:x.head,time:x.live?.cancelled?t('Cancelled, scheduled {time}',{time:scheduledTime}):actual!==null?t('Live · {time}',{time:actualTime})+(x.live.delayMinutes?' · '+t('Scheduled {time}',{time:scheduledTime})+' · '+t(x.live.delayMinutes>0?'{minutes} min late':'{minutes} min early',{minutes:fmtNumber(Math.abs(x.live.delayMinutes))}):' · '+t('On time')):time,stop:x.stop[1]}));
   row.append(pill,dest,timeBox);row.addEventListener('click',()=>tripViewer.open({...x,baseDate:ref.date,stopIndex:state.stops.indexOf(x.stop)}));els.list.append(row);
  }
- els.more.hidden=departures.length<=state.visible;els.status.textContent=nearby?plural(Math.min(state.visible,departures.length),'Showing {count} scheduled departure from nearby stops','Showing {count} scheduled departures from nearby stops'):plural(Math.min(state.visible,departures.length),'Showing {count} scheduled departure','Showing {count} scheduled departures');
+ els.more.hidden=departures.length<=state.visible;els.status.textContent=nearby?plural(Math.min(state.visible,departures.length),'Showing {count} scheduled departure from nearby stops','Showing {count} scheduled departures from nearby stops'):summary.matched?plural(Math.min(state.visible,departures.length),'Showing {count} departure','Showing {count} departures'):plural(Math.min(state.visible,departures.length),'Showing {count} scheduled departure','Showing {count} scheduled departures');
 }
-function setPlanning(flag){state.planning=flag;$('now').classList.toggle('active',!flag);$('plan').classList.toggle('active',flag);$('now').setAttribute('aria-pressed',String(!flag));$('plan').setAttribute('aria-pressed',String(flag));$('plan-fields').hidden=!flag;const c=luxClock();if(flag){els.date.value=c.date;els.time.value=c.time;}state.visible=12;renderDepartures();}
+function setPlanning(flag){state.planning=flag;$('board-delayed-only').disabled=flag;if(flag)$('board-delayed-only').checked=false;$('now').classList.toggle('active',!flag);$('plan').classList.toggle('active',flag);$('now').setAttribute('aria-pressed',String(!flag));$('plan').setAttribute('aria-pressed',String(flag));$('plan-fields').hidden=!flag;const c=luxClock();if(flag){els.date.value=c.date;els.time.value=c.time;}state.visible=12;renderDepartures();}
 els.search.addEventListener('input',()=>{state.queryMode='search';renderResults()});$('nearby').addEventListener('click',()=>{if(!navigator.geolocation){els.searchStatus.textContent=t('Location is not supported on this device.');return;}if(!state.stops.length)return;const button=$('nearby');const locationId=++locationRequest;button.disabled=true;els.searchStatus.textContent=t('Finding your location…');navigator.geolocation.getCurrentPosition(pos=>{button.disabled=false;if(locationId!==locationRequest)return;const {latitude,longitude}=pos.coords;state.near=state.stops.map(s=>[s,distance(latitude,longitude,s[2],s[3])]).sort((a,b)=>a[1]-b[1]).slice(0,15);els.search.value='';state.queryMode='nearby';renderResults();},()=>{button.disabled=false;if(locationId!==locationRequest)return;els.searchStatus.textContent=t('Location unavailable. You can still search by stop or town.');},{enableHighAccuracy:false,timeout:12000,maximumAge:60000});});
 els.star.addEventListener('click',()=>{if(!state.selected)return;const id=state.selected[0];favorites.has(id)?favorites.delete(id):favorites.add(id);save('favorites',[...favorites]);renderFavorites()});
 for(const btn of document.querySelectorAll('.filter'))btn.addEventListener('click',()=>{clearLine();setFilter(btn.dataset.kind);renderDepartures()});
+$('board-delayed-only').addEventListener('change',()=>{state.visible=12;renderDepartures();});
 $('board-line').addEventListener('input',()=>{state.routeId=null;state.visible=12;renderDepartures()});
 $('now').addEventListener('click',()=>setPlanning(false));$('plan').addEventListener('click',()=>setPlanning(true));for(const field of [els.date,els.time])field.addEventListener('change',()=>{state.visible=12;renderDepartures()});els.more.addEventListener('click',()=>{state.visible+=12;renderDepartures()});$('refresh').addEventListener('click',()=>{if(state.selected)selectStop(state.selected,false,true);else init()});
 $('settings').addEventListener('click',()=>$('about').showModal());$('close').addEventListener('click',()=>$('about').close());$('clear').addEventListener('click',()=>{favorites.clear();removeLocal('favorites');renderFavorites();$('about').close()});
@@ -115,7 +128,7 @@ const privacyStatus=$('privacy-status'),historyChoice=$('save-journey-history');
 historyChoice.checked=historyEnabled();
 historyChoice.addEventListener('change',()=>{const ok=setHistoryEnabled(historyChoice.checked);historyChoice.checked=historyEnabled();privacyStatus.textContent=ok?(historyChoice.checked?t('Last journey saving enabled.'):t('Last journey removed; automatic saving disabled.')):t('Could not update browser storage. Check your browser settings.');});
 function resetTransitMemory(){
-  locationRequest++;liveCache.clear();$('nearby').disabled=false;state.near=[];state.queryMode='popular';els.search.value='';favorites.clear();
+  locationRequest++;liveCache.clear();$('board-delayed-only').checked=false;$('nearby').disabled=false;state.near=[];state.queryMode='popular';els.search.value='';favorites.clear();
   planner?.clearPersonal();lines?.clearPersonal();tripViewer?.clearPersonal();
   state.groups=null;state.request++;state.renderId++;clearLine();setFilter('all');setPlanning(false);renderFavorites();renderResults();
   const fallback=state.stops.find(s=>s[1]===POPULAR[0])||state.stops[0];if(fallback){if(!$('departure-view').hidden)selectStop(fallback,false,false,false,false);else{state.selected=fallback;state.groups=null;boardInitialized=false;state.request++;state.renderId++;}}
@@ -138,7 +151,7 @@ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();ins
 function setView(view){const active=typeof view==='boolean'?(view?'journey':'departure'):view;for(const [id,panel] of [['journey','journey'],['departures','departure'],['lines','lines']]){const yes=active===panel;$(`${panel}-view`).hidden=!yes;$(`view-${id}`).classList.toggle('active',yes);$(`view-${id}`).setAttribute('aria-pressed',String(yes));}$('page-title').textContent=active==='journey'?t('Plan a journey'):active==='lines'?t('Line search'):t('Departures');$('page-subtitle').textContent=active==='journey'?t('Find a connection between any two stops.'):active==='lines'?t('School buses, night buses and timetables by line.'):t('Bus, tram and train timetables across Luxembourg.');if(active==='lines')lines?.load();else if(active==='departure'){if(!boardInitialized&&state.selected)selectStop(state.selected,false,false,false,false);else renderDepartures();}}
 $('quick-stops').addEventListener('click',()=>{setView(false);$('saved-stops-heading').tabIndex=-1;$('saved-stops-heading').focus();$('saved-stops-panel').scrollIntoView({block:'start'});});$('quick-lines').addEventListener('click',()=>{setView('lines');lines?.showSaved();});
 $('view-journey').addEventListener('click',()=>setView(true));$('view-departures').addEventListener('click',()=>setView(false));$('view-lines').addEventListener('click',()=>setView('lines'));$('board-as-start').addEventListener('click',()=>{if(planner&&state.selected){planner.setStart(state.selected);setView(true);planner.focusDestination();}});$('board-as-destination').addEventListener('click',()=>{if(planner&&state.selected){planner.setDestination(state.selected);setView(true);planner.focusStart();}});
-async function init(){try{const [stops,catalog]=await Promise.all([fetchJSON('data/stops.json'),fetchJSON('data/catalog.json')]);validateData('data/stops.json',stops,{catalog});state.stops=stops;state.catalog=catalog;if(!tripViewer)tripViewer=createTripViewer(stops,catalog);if(!planner)planner=initPlanner(stops,catalog,()=>[...favorites],x=>tripViewer.open(x),{getGroups:async stop=>(await getShard(stop[4]))[stop[0]]??[],getLive:stop=>liveCache.get(stop)});if(!lines)lines=initLines(stops,catalog,(stop,rid,date)=>{setView(false);$('board-line').value=catalog.routes[rid][0];state.routeId=rid;setFilter('all');if(date){setPlanning(date!==luxClock().date);if(state.planning){els.date.value=date;els.time.value='00:00';}}selectStop(stop,true,false,true);},x=>tripViewer.open(x));if(!$('lines-view').hidden)lines.load();els.date.min=catalog.first;els.date.max=catalog.last;$('coverage').textContent=fmtDate(catalog.first)+' — '+fmtDate(catalog.last);$('dataset-count').textContent=t('{stops} stops · {routes} routes',{stops:fmtNumber(catalog.stopCount),routes:fmtNumber(catalog.routeCount)});renderResults();const stop=stops.find(s=>s[0]===load('lastStop',null))||stops.find(s=>s[1]===POPULAR[0])||stops[0];state.selected=stop;renderFavorites();if(!$('departure-view').hidden)await selectStop(stop,false,false,false,false);}catch(e){els.name.textContent=t('Timetable unavailable');els.searchStatus.textContent=t('Could not load stop index');showState(t('Check your connection and tap Refresh to retry.'));}}
+async function init(){try{const [stops,catalog]=await Promise.all([fetchJSON('data/stops.json'),fetchJSON('data/catalog.json')]);validateData('data/stops.json',stops,{catalog});state.stops=stops;state.catalog=catalog;if(!tripViewer)tripViewer=createTripViewer(stops,catalog);if(!planner)planner=initPlanner(stops,catalog,()=>[...favorites],x=>tripViewer.open(x),{getGroups:async stop=>(await getShard(stop[4]))[stop[0]]??[],getLive:stop=>liveCache.get(stop)});if(!lines)lines=initLines(stops,catalog,(stop,rid,date)=>{setView(false);$('board-line').value=catalog.routes[rid][0];state.routeId=rid;$('board-delayed-only').checked=false;setFilter('all');if(date){setPlanning(date!==luxClock().date);if(state.planning){els.date.value=date;els.time.value='00:00';}}selectStop(stop,true,false,true);},x=>tripViewer.open(x));if(!$('lines-view').hidden)lines.load();els.date.min=catalog.first;els.date.max=catalog.last;$('coverage').textContent=fmtDate(catalog.first)+' — '+fmtDate(catalog.last);$('dataset-count').textContent=t('{stops} stops · {routes} routes',{stops:fmtNumber(catalog.stopCount),routes:fmtNumber(catalog.routeCount)});renderResults();const stop=stops.find(s=>s[0]===load('lastStop',null))||stops.find(s=>s[1]===POPULAR[0])||stops[0];state.selected=stop;renderFavorites();if(!$('departure-view').hidden)await selectStop(stop,false,false,false,false);}catch(e){els.name.textContent=t('Timetable unavailable');els.searchStatus.textContent=t('Could not load stop index');showState(t('Check your connection and tap Refresh to retry.'));}}
 clock();setInterval(clock,60000);init();
 if('serviceWorker' in navigator){
   let applying=false,updateWorker=null;

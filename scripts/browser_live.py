@@ -60,12 +60,22 @@ def run():
             expect(delayed).to_contain_text('12:08')
             expect(delayed).to_contain_text('5 min late')
             expect(rows.filter(has_text='Mersch, Gare').first).not_to_contain_text('Live')
+            expect(page.locator('#board-live-summary')).to_contain_text('1 delayed · 1 cancelled')
+            page.locator('#board-delayed-only').check()
+            expect(rows).to_have_count(2)
+            expect(rows.filter(has_text='Pétange, Gare').first).to_contain_text('5 min late')
+            expect(rows.filter(has_text='Longwy, Gare').first).to_contain_text('Cancelled')
+            page.locator('#board-delayed-only').uncheck()
+            expect(rows.first).to_contain_text('Trier, Hafenstrasse')
             layout(page,'en/live/320')
             assert len(requests)==1
             mode='scheduled'
             page.locator('#refresh').click()
             expect(page.locator('#board-sub')).to_have_text('Scheduled departures · live updates unavailable',timeout=20000)
             expect(rows.first).to_contain_text('Pétange, Gare')
+            page.locator('#board-delayed-only').check()
+            expect(page.locator('#departures')).to_contain_text('No verified delayed departures can be shown.')
+            page.locator('#board-delayed-only').uncheck()
             assert len(requests)==2
             mode='failure'
             page.locator('#refresh').click()
@@ -84,6 +94,7 @@ def run():
             assert len(requests)==4, 'manual refresh bypassed Retry-After'
             page.locator('#plan').click()
             expect(page.locator('#board-sub')).to_have_text('Scheduled departures')
+            expect(page.locator('#board-delayed-only')).to_be_disabled()
             page.locator('#refresh').click()
             expect(rows.first).to_be_visible(timeout=20000)
             assert len(requests)==4, 'planned board queried live API'
@@ -124,7 +135,9 @@ def run():
             planner.locator('#j-late').check()
             planner.locator('#j-find').click()
             expect(cards.first).to_be_visible(timeout=60000)
-            expect(planner.locator('#j-live-panel')).to_be_hidden()
+            expect(planner.locator('#j-live-panel')).to_be_visible()
+            expect(planner.locator('#j-check-live')).to_be_disabled()
+            expect(planner.locator('#j-live-status')).to_contain_text('These journeys are scheduled only.')
             assert len(requests)==1
             ctx.close()
             # A fresh context per language proves translated dynamic labels, not just

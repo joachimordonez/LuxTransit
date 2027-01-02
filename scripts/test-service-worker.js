@@ -27,14 +27,14 @@ test('service worker caches only verified release assets, reuses bytes offline, 
   offline=true;assert.equal((await load(board)).status,200);assert.equal(requests.length,3);
   for(const lang of ['en','lb','fr','de']){
    const file='locales/'+lang+'.js';
-   const cached=await load(scope+file+'?v=20');
+   const cached=await load(scope+file+'?v=21');
    assert.equal(await cached.text(),raw(file).toString());
    const manifest=lang==='en'?'manifest.webmanifest':'manifest-'+lang+'.webmanifest';
    assert.equal(await (await load(scope+manifest)).text(),raw(manifest).toString());
   }
-  assert.equal(await (await load(scope+'i18n.js?v=20')).text(),raw('i18n.js').toString());
-  assert.equal(await (await load(scope+'live-departures.js?v=20')).text(),raw('live-departures.js').toString());
-  assert.equal(await (await load(scope+'journey-live.js?v=20')).text(),raw('journey-live.js').toString());
+  assert.equal(await (await load(scope+'i18n.js?v=21')).text(),raw('i18n.js').toString());
+  assert.equal(await (await load(scope+'live-departures.js?v=21')).text(),raw('live-departures.js').toString());
+  assert.equal(await (await load(scope+'journey-live.js?v=21')).text(),raw('journey-live.js').toString());
   assert.equal(await load('https://luxtransit-api.joachimordonez.workers.dev/api/departures?stopId=200405060'),undefined);
   assert.equal(requests.length,3,'language assets should require no network while offline');
   assert.equal((await load(dataURL('data/board-1.json',scope))).status,503);

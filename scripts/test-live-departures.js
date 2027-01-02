@@ -89,3 +89,11 @@ test('HTTP 429 suspends new requests across stops and manual refresh for Retry-A
  cache.clear();time=59999;assert.equal(cache.get(second),null);assert.equal(calls,1);
  time=60000;const next=cache.get(second);await next.promise;assert.equal(next.status,'ready');assert.equal(calls,2);
 });
+
+test('affected-only view counts verified late or cancelled departures, not early, on-time or unknown rows',async()=>{
+ const {liveSummary,affectedDeparture}=await import('../dist/live-departures.js');
+ const rows=[{}, {live:{delayMinutes:0,cancelled:false}}, {live:{delayMinutes:-2,cancelled:false}}, {live:{delayMinutes:4,cancelled:false}}, {live:{cancelled:true}}];
+ assert.deepEqual(liveSummary(rows),{matched:4,delayed:1,cancelled:1});
+ assert.deepEqual(rows.filter(affectedDeparture),rows.slice(-2));
+ assert.deepEqual(liveSummary([]),{matched:0,delayed:0,cancelled:0});
+});

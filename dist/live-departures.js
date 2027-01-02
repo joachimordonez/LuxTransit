@@ -1,4 +1,4 @@
-import {DAY,daysBetween,shiftDate,fold} from './timetable.js?v=20';
+import {DAY,daysBetween,shiftDate,fold} from './timetable.js?v=21';
 
 export const LIVE_API='https://luxtransit-api.joachimordonez.workers.dev';
 export const LIVE_LOOKBACK=2*3600;
@@ -133,3 +133,11 @@ export function mergeLiveBoard(departures,liveItems,baseDate,nowSeconds,allSched
  const time=item=>item.live&&!item.live.cancelled?item.live.actualAbsolute:item.absolute;
  return merged.sort((a,b)=>time(a)-time(b)||a.absolute-b.absolute).slice(0,limit);
 }
+
+// Count only explicit, unambiguously matched updates; unknown rows are not on time.
+export function liveSummary(departures){
+ const summary={matched:0,delayed:0,cancelled:0};
+ for(const item of departures){if(!item.live)continue;summary.matched++;if(item.live.cancelled)summary.cancelled++;else if(item.live.delayMinutes>0)summary.delayed++;}
+ return summary;
+}
+export function affectedDeparture(item){return !!(item.live&&(item.live.cancelled||item.live.delayMinutes>0));}

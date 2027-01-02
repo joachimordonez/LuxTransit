@@ -117,3 +117,13 @@ input[type=checkbox]{width:24px;height:24px;flex-shrink:0}
 /* Live notes include original times and can be longer in translated locales. */
 .deptime{max-width:clamp(94px,30vw,150px);overflow-wrap:anywhere;white-space:normal}
 .deptime small{white-space:normal}
+
+/* The delay filter is separate from route types and scheduled night hours. */
+.board-live-controls{padding:0 26px 12px}
+.board-live-controls .walk-option{min-height:44px;margin:0}
+.board-live-controls p{margin:4px 0 0;overflow-wrap:anywhere}
+.deptime .live-delayed{color:#a44900!important}
+.j-live-delayed{border-inline-start:3px solid currentColor;padding-inline-start:8px;color:#a44900}
+:root[data-theme=dark] .deptime .live-delayed,:root[data-theme=dark] .j-live-delayed{color:#ffbd80!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-theme=og]) .deptime .live-delayed,:root:not([data-theme=light]):not([data-theme=og]) .j-live-delayed{color:#ffbd80!important}}
+@media(max-width:760px){.board-live-controls{padding:0 15px 12px}}
