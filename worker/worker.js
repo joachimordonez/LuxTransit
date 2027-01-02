@@ -1,5 +1,8 @@
 // Server-only Cloudflare Worker. Never bundle this file into dist/.
 export const ALLOWED_ORIGIN='https://luxtransit-personal.endearingoatcake128.chatgpt.site';
+// Exact loopback development origins for the documented Python server;
+// no wildcard, arbitrary ports, LAN addresses or opaque file:// origins.
+const ALLOWED_ORIGINS=new Set([ALLOWED_ORIGIN,'http://localhost:8080','http://127.0.0.1:8080','http://[::1]:8080']);
 const WORKER_ORIGIN='https://luxtransit-api.joachimordonez.workers.dev';
 const UPSTREAM='https://cdt.hafas.de/opendata/apiserver/departureBoard';
 const CACHE_TTL=30,MAX_BYTES=1_000_000,MAX_ROWS=250;
@@ -9,8 +12,8 @@ const COOLDOWN_STAMP='X-LuxTransit-Retry-Until';
 
 function headers(origin,extra={}){
  const h=new Headers({'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin',...extra});
- if(origin===ALLOWED_ORIGIN){
-  h.set('Access-Control-Allow-Origin',ALLOWED_ORIGIN);
+ if(ALLOWED_ORIGINS.has(origin)){
+  h.set('Access-Control-Allow-Origin',origin);
   h.set('Access-Control-Expose-Headers','Retry-After, X-LuxTransit-Cache');
  }
  return h;
@@ -85,10 +88,10 @@ async function allow(binding,key){
 export function createHandler({fetchImpl=globalThis.fetch,getCache=()=>globalThis.caches?.default,now=Date.now}={}){
  return async function handle(request,env,ctx){
   const url=new URL(request.url),origin=request.headers.get('Origin');
-  if(origin&&origin!==ALLOWED_ORIGIN)return reply({error:'Origin not allowed'},403,null);
+  if(origin!==null&&!ALLOWED_ORIGINS.has(origin))return reply({error:'Origin not allowed'},403,null);
   if(url.pathname!=='/api/departures')return reply({error:'Not found'},404,origin);
   if(request.method==='OPTIONS'){
-   if(origin!==ALLOWED_ORIGIN)return reply({error:'Origin not allowed'},403,null);
+   if(!ALLOWED_ORIGINS.has(origin))return reply({error:'Origin not allowed'},403,null);
    return new Response(null,{status:204,headers:headers(origin,{'Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600'})});
   }
   if(request.method!=='GET')return reply({error:'Method not allowed'},405,origin,{'Allow':'GET, OPTIONS'});

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-02 — Restore live departure access
+- Permit the documented local development server at localhost, 127.0.0.1 and IPv6 loopback on port 8080, using exact CORS origins. Preserve strict validation, rate limits, shared cache and secret inheritance.
+- Diagnosed published frontend still serving shell 16; the verified shell 20 includes live departure boards and manual journey checks.
+- Verified genuine public API predictions against the bundled GTFS at Luxembourg, Gare Centrale; unmatched rows remain scheduled.
+
 ## 2027-01-02 — Late-hour and school journeys with live departure checks
 - Include trains and trams alongside buses in late-hours departure boards and line searches; use actual pickup times within the selected service window.
 - Add a planner option for journeys with every vehicle boarding between 22:00 and 06:00, including overnight services and saved-journey preferences. Preserve dedicated school mode and school calendar restrictions.

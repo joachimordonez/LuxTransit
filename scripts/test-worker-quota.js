@@ -46,6 +46,21 @@ test('input validation, CORS and preflights never consume upstream quota',async(
  assert.equal((await f.call({method:'OPTIONS',origin:null})).status,403);
  assert.equal(f.calls,0);assert.equal(f.clientKeys.length,0);assert.equal(f.upstreamKeys.length,0);
 });
+test('documented loopback origins receive exact CORS headers on cache hits and throttling',async()=>{
+ const f=fixture({clientLimit:4});
+ for(const origin of [ALLOWED_ORIGIN,'http://localhost:8080','http://127.0.0.1:8080','http://[::1]:8080']){
+  const preflight=await f.call({origin,method:'OPTIONS'});
+  assert.equal(preflight.status,204);assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),origin);
+  const res=await f.call({origin});assert.equal(res.status,200);assert.equal(res.headers.get('Access-Control-Allow-Origin'),origin);
+  assert.equal(res.headers.get('Vary'),'Origin');assert.deepEqual(await res.json(),{Departure:projectDepartures({Departure:[row]},FAKE_SECRET).Departure});
+ }
+ assert.equal(f.calls,1,'share public cached results across approved origins');
+ const limited=await f.call({origin:'http://localhost:8080'});assert.equal(limited.status,429);assert.equal(limited.headers.get('Access-Control-Allow-Origin'),'http://localhost:8080');assert.equal(limited.headers.get('Retry-After'),'60');
+ for(const origin of ['null','http://localhost:8081','http://localhost.evil.example:8080','http://192.168.1.2:8080','https://localhost:8080','https://evil.example']){
+  const result=await f.call({origin});assert.equal(result.status,403);assert.equal(result.headers.get('Access-Control-Allow-Origin'),null);
+ }
+ assert.equal(f.calls,1);assert.equal(f.clientKeys.length,5);
+});
 test('only sanitized public transport fields are stored and fresh cache hits do not consume upstream quota',async()=>{
  const f=fixture();
  const a=await f.call();
