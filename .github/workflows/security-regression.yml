@@ -39,3 +39,4 @@ jobs:
         run: |
           python3 scripts/browser_i18n.py
           python3 scripts/browser_ux.py
+          python3 scripts/browser_live.py

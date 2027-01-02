@@ -114,3 +114,6 @@ input[type=checkbox]{width:24px;height:24px;flex-shrink:0}
 
 .saved-journeys h2{font-size:16px;margin:0}
 @media (max-width:350px){.travel-mode{flex-direction:column;gap:3px;padding:7px 3px;min-height:60px}.travel-mode span{overflow-wrap:anywhere;hyphens:auto}.travel-mode svg{width:18px;height:18px}}
+/* Live notes include original times and can be longer in translated locales. */
+.deptime{max-width:clamp(94px,30vw,150px);overflow-wrap:anywhere;white-space:normal}
+.deptime small{white-space:normal}

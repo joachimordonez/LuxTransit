@@ -1,4 +1,4 @@
-import {DAY,daysBetween,mode} from './timetable.js?v=16';
+import {DAY,daysBetween,mode} from './timetable.js?v=18';
 // Build the day's active connections for the requested 24-hour window. A run is
 // keyed by trip and service day, so overnight trips from yesterday remain valid.
 export function buildConnections(graph,catalog,date,seconds,hours=24){
@@ -166,7 +166,7 @@ function searchJourneys(graph,catalog,opts){
  return prune(result);
 }
 
-export {pageJourneyRequest} from './timetable.js?v=16';
+export {pageJourneyRequest} from './timetable.js?v=18';
 export function findJourneys(graph,catalog,opts){
  if(!opts.page)return searchJourneys(graph,catalog,opts);
  const {direction,boundary}=opts.page,metric=j=>opts.arriveBy?j.arrival:j.departure;

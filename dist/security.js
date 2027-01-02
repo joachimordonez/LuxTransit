@@ -1,5 +1,5 @@
 // Security of links, timetable loading and local preferences. No external dependencies.
-import {DATA_ASSETS} from './data-manifest.js?v=16';
+import {DATA_ASSETS} from './data-manifest.js?v=18';
 export const APPROVED_HOSTS = Object.freeze(['www.mobiliteit.lu','mobiliteit.lu','data.public.lu','creativecommons.org']);
 export function approvedURL(value) {
   if(typeof value!=='string'||!value.startsWith('https://')||/[\s\\\x00-\x1f\x7f]/u.test(value))return null;

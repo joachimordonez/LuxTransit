@@ -49,6 +49,7 @@ def run():
             browser=pw.chromium.launch(executable_path=chromium,headless=True,args=['--no-sandbox'])
             for locale,expected in [('lb-LU','lb'),('fr-FR','fr'),('de-DE','de'),('es-ES','en')]:
                 ctx=browser.new_context(locale=locale,viewport={'width':375,'height':812})
+                ctx.route('https://luxtransit-api.joachimordonez.workers.dev/**', lambda route: route.abort())
                 page=ctx.new_page()
                 page.clock.install(time=datetime(2026,12,31,11,tzinfo=timezone.utc))
                 page.goto(url,wait_until='domcontentloaded')
@@ -56,6 +57,7 @@ def run():
                 assert page.locator('#page-title').inner_text()==names[expected]
                 ctx.close()
             ctx=browser.new_context(locale='en-GB',viewport={'width':375,'height':812})
+            ctx.route('https://luxtransit-api.joachimordonez.workers.dev/**', lambda route: route.abort())
             page=ctx.new_page()
             page.clock.install(time=datetime(2026,12,31,11,tzinfo=timezone.utc))
             errors=[]

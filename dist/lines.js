@@ -1,7 +1,7 @@
-import {t,fmtNumber,fmtDate,fmtTime,count as plural} from './i18n.js?v=16';
-import {fetchJSON,sharedRoutingData,approvedURL,secureExternalLink} from './security.js?v=16';
-import {readLocal,writeLocal} from './privacy.js?v=16';
-import {fold,luxClock,daysBetween,shiftDate,DAY} from './timetable.js?v=16';
+import {t,fmtNumber,fmtDate,fmtTime,count as plural} from './i18n.js?v=18';
+import {fetchJSON,sharedRoutingData,approvedURL,secureExternalLink} from './security.js?v=18';
+import {readLocal,writeLocal} from './privacy.js?v=18';
+import {fold,luxClock,daysBetween,shiftDate,DAY} from './timetable.js?v=18';
 const $=id=>document.getElementById(id);const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const EN_CAT={bus:'Bus',school:'School bus',night:'Night bus',unclassified:'Unclassified bus',train:'Train',tram:'Tram',other:'Transport'};
 const CAT={bus:t('Bus'),school:t('School bus'),night:t('Night bus'),unclassified:t('Unclassified bus'),train:t('Train'),tram:t('Tram'),other:t('Transport')};

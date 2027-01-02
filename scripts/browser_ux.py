@@ -21,6 +21,7 @@ def run():
             browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'), args=['--no-sandbox'])
             for width in [320, 390, 1280]:
                 ctx = browser.new_context(locale='en-GB', viewport={'width': width, 'height': 850}, reduced_motion='reduce')
+                ctx.route('https://luxtransit-api.joachimordonez.workers.dev/**', lambda route: route.abort())
                 p = ctx.new_page()
                 p.clock.install(time=FIXED)
                 errors = []

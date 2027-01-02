@@ -67,11 +67,11 @@ test('all literal translation calls and routing-worker messages resolve',()=>{
 test('all language modules and translation helper are precached in the security-versioned offline shell',()=>{
  const sw=read('dist/sw.js');
  for(const lang of Object.keys(locales)){
-   assert.ok(sw.includes('./locales/'+lang+'.js?v=16'));
-   assert.ok(read('dist/i18n.js').includes('./locales/'+lang+'.js?v=16'));
+   assert.ok(sw.includes('./locales/'+lang+'.js?v=18'));
+   assert.ok(read('dist/i18n.js').includes('./locales/'+lang+'.js?v=18'));
  }
- assert.ok(sw.includes('./i18n.js?v=16'));
- assert.ok(read('dist/index.html').includes('app.js?v=16'));
+ assert.ok(sw.includes('./i18n.js?v=18'));
+ assert.ok(read('dist/index.html').includes('app.js?v=18'));
  assert.match(read('dist/index.html'),/class="brandaccent" data-no-translate>Transit/);
  for(const lang of Object.keys(locales)){
    const fn=lang==='en'?'manifest.webmanifest':'manifest-'+lang+'.webmanifest';

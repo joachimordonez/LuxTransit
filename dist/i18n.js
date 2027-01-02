@@ -1,8 +1,8 @@
-import en from './locales/en.js?v=16';
-import lb from './locales/lb.js?v=16';
-import fr from './locales/fr.js?v=16';
-import de from './locales/de.js?v=16';
-import {readLocal,writeLocal} from './privacy.js?v=16';
+import en from './locales/en.js?v=18';
+import lb from './locales/lb.js?v=18';
+import fr from './locales/fr.js?v=18';
+import de from './locales/de.js?v=18';
+import {readLocal,writeLocal} from './privacy.js?v=18';
 export const messages=Object.freeze({en,lb,fr,de});
 export const locales=Object.freeze({en:'en-GB',lb:'lb-LU',fr:'fr-LU',de:'de-LU'});
 export function resolveLanguage(saved,preferred=[]){

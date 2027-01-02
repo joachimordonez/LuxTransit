@@ -1,0 +1,82 @@
+"""Development-only live-board integration test; no requests to the real API."""
+from functools import partial
+from http.server import ThreadingHTTPServer
+import os
+import threading
+from datetime import datetime, timezone
+from urllib.parse import urlparse, parse_qs
+from playwright.sync_api import sync_playwright, expect
+from browser_i18n import ROOT, QuietHandler, layout
+
+API='https://luxtransit-api.joachimordonez.workers.dev/api/departures'
+DATE='2026-12-31'
+def departure(name, direction, time, **extra):
+    return dict(name=name, direction=direction, date=DATE, time=time, **extra)
+
+def run():
+    server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=str(ROOT/'dist')))
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    try:
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),headless=True,args=['--no-sandbox'])
+            context=browser.new_context(locale='en-GB',viewport={'width':320,'height':812})
+            requests=[]
+            mode='predictions'
+            def mock(route):
+                parsed=urlparse(route.request.url)
+                assert parse_qs(parsed.query)=={'stopId':['200405060']}, parsed.query
+                requests.append(parsed.path)
+                if mode=='failure':
+                    route.fulfill(status=503,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},json={})
+                else:
+                    rows=[
+                        departure('RE 6814','Pétange, Gare','12:03:00',rtTime='12:08:00',ProductAtStop={'line':'RE'}),
+                        departure('RE 1234','Longwy, Gare','12:04:00',cancelled=True),
+                        departure('RE 6839','Mersch, Gare','12:06:00'),
+                        departure('RB 5637','Trier, Hafenstrasse','12:10:00',rtTime='12:02:00'),
+                    ] if mode=='predictions' else [departure('RE 6814','Pétange, Gare','12:03:00')]
+                    route.fulfill(status=200,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},json={'Departure':rows})
+            context.route(API+'?*',mock)
+            page=context.new_page()
+            errors=[]
+            page.on('pageerror',lambda error: errors.append(str(error)))
+            page.clock.install(time=datetime(2026,12,31,11,tzinfo=timezone.utc))
+            page.goto(f'http://127.0.0.1:{server.server_port}/',wait_until='domcontentloaded')
+            expect(page.locator('#j-find')).to_be_enabled(timeout=60000)
+            assert not requests
+            page.locator('#view-departures').click()
+            expect(page.locator('#board-sub')).to_contain_text('Live data · checked at',timeout=20000)
+            rows=page.locator('#departures .departure-click')
+            expect(rows.first).to_contain_text('Trier, Hafenstrasse')
+            expect(rows.first).to_contain_text('8 min early')
+            cancelled=rows.filter(has_text='Longwy, Gare').first
+            expect(cancelled).to_contain_text('Cancelled')
+            expect(cancelled).to_have_attribute('aria-label',__import__('re').compile('Cancelled, scheduled 12:04'))
+            delayed=rows.filter(has_text='Pétange, Gare').first
+            expect(delayed).to_contain_text('12:08')
+            expect(delayed).to_contain_text('5 min late')
+            expect(rows.filter(has_text='Mersch, Gare').first).not_to_contain_text('Live')
+            layout(page,'en/live/320')
+            assert len(requests)==1
+            mode='scheduled'
+            page.locator('#refresh').click()
+            expect(page.locator('#board-sub')).to_have_text('Scheduled departures · live updates unavailable',timeout=20000)
+            expect(rows.first).to_contain_text('Pétange, Gare')
+            assert len(requests)==2
+            mode='failure'
+            page.locator('#refresh').click()
+            expect(page.locator('#board-sub')).to_have_text('Scheduled departures · live updates unavailable',timeout=20000)
+            assert len(requests)==3
+            expect(rows.first).to_contain_text('Pétange, Gare')
+            page.locator('#plan').click()
+            expect(page.locator('#board-sub')).to_have_text('Scheduled departures')
+            page.locator('#refresh').click()
+            expect(rows.first).to_be_visible(timeout=20000)
+            assert len(requests)==3, 'planned board queried live API'
+            assert not errors, errors
+            context.close()
+            browser.close()
+        print('Live board: prediction, destination matching, early/late ordering, cancellation, scheduled-only and HTTP fallback, planned-board isolation, mobile layout and no startup request passed.')
+    finally:
+        server.shutdown()
+if __name__=='__main__': run()
