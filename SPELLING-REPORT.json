@@ -1,35 +1,34 @@
 {
   "en": {
-    "unique_words": 462,
+    "unique_words": 468,
     "unmatched": {
       "LuxTransit": [
         "LuxTransit — journey planner",
         "LuxTransit home",
-        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards may show live delay, cancellation and departure updates from Mobilitéit. Journey plans and line timetables remain scheduled, and vehicle positions are not shown.",
+        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown.",
         "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
         "[manifest name]"
       ],
       "GTFS": [
-        "Journey plans and line timetables use scheduled GTFS data. Departure boards may show live Mobilitéit delay and cancellation updates when available.",
-        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards may show live delay, cancellation and departure updates from Mobilitéit. Journey plans and line timetables remain scheduled, and vehicle positions are not shown.",
+        "Journeys and line timetables use scheduled GTFS data. Live departure updates do not recalculate journeys.",
+        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown.",
         "Official GTFS data",
         "· CC BY 4.0 · processed GTFS timetable",
         "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
         "This service is in Mobilitéit’s official directory, but is not included in the downloaded GTFS timetable. Open the official timetable above for operating days, stops and times."
       ],
       "Mobilitéit": [
-        "Journey plans and line timetables use scheduled GTFS data. Departure boards may show live Mobilitéit delay and cancellation updates when available.",
-        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards may show live delay, cancellation and departure updates from Mobilitéit. Journey plans and line timetables remain scheduled, and vehicle positions are not shown.",
+        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown.",
         "The Mobilitéit API key is stored as a Cloudflare secret and is not included in the app or sent to your browser.",
         "Check live information on Mobilitéit",
         "For live delays and departure predictions in this app, we need an official Mobilitéit API key from"
       ],
       "LuxTransit's": [
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses."
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses."
       ],
       "Cloudflare": [
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.",
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.",
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses.",
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses.",
         "The Mobilitéit API key is stored as a Cloudflare secret and is not included in the app or sent to your browser."
       ],
       "CN": [
@@ -44,14 +43,14 @@
     }
   },
   "lb": {
-    "unique_words": 517,
+    "unique_words": 543,
     "unmatched": {
       "LuxTransit": [
         "LuxTransit — journey planner",
         "LuxTransit home",
         "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
-        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards may show live delay, cancellation and departure updates from Mobilitéit. Journey plans and line timetables remain scheduled, and vehicle positions are not shown.",
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.",
+        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown.",
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses.",
         "[manifest name]"
       ],
       "Reesplaner": [
@@ -82,8 +81,8 @@
         "· CC BY 4.0 · processed GTFS timetable",
         "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
         "This service is in Mobilitéit’s official directory, but is not included in the downloaded GTFS timetable. Open the official timetable above for operating days, stops and times.",
-        "Journey plans and line timetables use scheduled GTFS data. Departure boards may show live Mobilitéit delay and cancellation updates when available.",
-        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards may show live delay, cancellation and departure updates from Mobilitéit. Journey plans and line timetables remain scheduled, and vehicle positions are not shown."
+        "Journeys and line timetables use scheduled GTFS data. Live departure updates do not recalculate journeys.",
+        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown."
       ],
       "Zäitauswiel": [
         "Time selection",
@@ -168,28 +167,58 @@
       "Reessich": [
         "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device; the app does not send coordinates or journey queries to a server. Hosting infrastructure may log normal requests and IP addresses."
       ],
+      "Echtzäitinformatiounen": [
+        "Journeys and line timetables use scheduled GTFS data. Live departure updates do not recalculate journeys.",
+        "Live departure updates found at {time} on {date}. Arrivals and transfers remain scheduled."
+      ],
+      "D'Departstabellen": [
+        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown."
+      ],
+      "Echtzäitinformatioune": [
+        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown.",
+        "No matching live updates available. Showing scheduled times."
+      ],
+      "d'Ëmsteigzäiten": [
+        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown."
+      ],
+      "Echtzäitkontroll": [
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses."
+      ],
+      "d'ID": [
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses."
+      ],
+      "d'IDe": [
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses."
+      ],
       "Cloudflare": [
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.",
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.",
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses.",
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses.",
         "The Mobilitéit API key is stored as a Cloudflare secret and is not included in the app or sent to your browser."
       ],
-      "Reesplanung": [
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses."
+      "Trajetssiche": [
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses."
       ],
       "d'API": [
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses."
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses."
+      ],
+      "Nuetsstonne": [
+        "All vehicle boardings must be during late hours."
+      ],
+      "d'Ëmsteigzäite": [
+        "Check up to four boarding stops for delays and cancellations. Arrival and transfer times remain scheduled.",
+        "Live departure updates found at {time} on {date}. Arrivals and transfers remain scheduled."
       ]
     }
   },
   "fr": {
-    "unique_words": 515,
+    "unique_words": 531,
     "unmatched": {
       "LuxTransit": [
         "LuxTransit — journey planner",
         "LuxTransit home",
         "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
-        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards may show live delay, cancellation and departure updates from Mobilitéit. Journey plans and line timetables remain scheduled, and vehicle positions are not shown.",
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.",
+        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown.",
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses.",
         "[manifest name]"
       ],
       "GTFS": [
@@ -197,8 +226,8 @@
         "· CC BY 4.0 · processed GTFS timetable",
         "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
         "This service is in Mobilitéit’s official directory, but is not included in the downloaded GTFS timetable. Open the official timetable above for operating days, stops and times.",
-        "Journey plans and line timetables use scheduled GTFS data. Departure boards may show live Mobilitéit delay and cancellation updates when available.",
-        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards may show live delay, cancellation and departure updates from Mobilitéit. Journey plans and line timetables remain scheduled, and vehicle positions are not shown."
+        "Journeys and line timetables use scheduled GTFS data. Live departure updates do not recalculate journeys.",
+        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown."
       ],
       "CN": [
         "e.g. 643, E31, CN1"
@@ -207,9 +236,7 @@
         "Check live information on Mobilitéit",
         "For live delays and departure predictions in this app, we need an official Mobilitéit API key from",
         "This service is in Mobilitéit’s official directory, but is not included in the downloaded GTFS timetable. Open the official timetable above for operating days, stops and times.",
-        "Journey plans and line timetables use scheduled GTFS data. Departure boards may show live Mobilitéit delay and cancellation updates when available.",
-        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards may show live delay, cancellation and departure updates from Mobilitéit. Journey plans and line timetables remain scheduled, and vehicle positions are not shown.",
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.",
+        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown.",
         "The Mobilitéit API key is stored as a Cloudflare secret and is not included in the app or sent to your browser."
       ],
       "BY": [
@@ -222,21 +249,21 @@
         "{time} arr."
       ],
       "Cloudflare": [
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.",
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.",
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses.",
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses.",
         "The Mobilitéit API key is stored as a Cloudflare secret and is not included in the app or sent to your browser."
       ]
     }
   },
   "de": {
-    "unique_words": 485,
+    "unique_words": 501,
     "unmatched": {
       "LuxTransit": [
         "LuxTransit — journey planner",
         "LuxTransit home",
         "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
-        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards may show live delay, cancellation and departure updates from Mobilitéit. Journey plans and line timetables remain scheduled, and vehicle positions are not shown.",
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.",
+        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown.",
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses.",
         "[manifest name]"
       ],
       "ÖPNV": [
@@ -255,8 +282,8 @@
         "· CC BY 4.0 · processed GTFS timetable",
         "LuxTransit uses the official Luxembourg GTFS timetable, published 24 December 2026. It shows scheduled departures, not live vehicle positions or disruptions.",
         "This service is in Mobilitéit’s official directory, but is not included in the downloaded GTFS timetable. Open the official timetable above for operating days, stops and times.",
-        "Journey plans and line timetables use scheduled GTFS data. Departure boards may show live Mobilitéit delay and cancellation updates when available.",
-        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards may show live delay, cancellation and departure updates from Mobilitéit. Journey plans and line timetables remain scheduled, and vehicle positions are not shown."
+        "Journeys and line timetables use scheduled GTFS data. Live departure updates do not recalculate journeys.",
+        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown."
       ],
       "CN": [
         "e.g. 643, E31, CN1"
@@ -265,9 +292,7 @@
         "Check live information on Mobilitéit",
         "For live delays and departure predictions in this app, we need an official Mobilitéit API key from",
         "This service is in Mobilitéit’s official directory, but is not included in the downloaded GTFS timetable. Open the official timetable above for operating days, stops and times.",
-        "Journey plans and line timetables use scheduled GTFS data. Departure boards may show live Mobilitéit delay and cancellation updates when available.",
-        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards may show live delay, cancellation and departure updates from Mobilitéit. Journey plans and line timetables remain scheduled, and vehicle positions are not shown.",
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.",
+        "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown.",
         "The Mobilitéit API key is stored as a Cloudflare secret and is not included in the app or sent to your browser."
       ],
       "CC": [
@@ -315,10 +340,19 @@
       "Ank": [
         "{time} arr."
       ],
+      "ID": [
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses."
+      ],
+      "IDs": [
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses."
+      ],
       "Cloudflare": [
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.",
-        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.",
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses.",
+        "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live checks send the selected stop ID or up to four journey boarding stop IDs to LuxTransit’s Cloudflare proxy. No coordinates or full journey queries are sent. Cloudflare and the upstream API may log requests and IP addresses.",
         "The Mobilitéit API key is stored as a Cloudflare secret and is not included in the app or sent to your browser."
+      ],
+      "Ankunfts": [
+        "Check up to four boarding stops for delays and cancellations. Arrival and transfer times remain scheduled."
       ]
     }
   }

@@ -19,13 +19,13 @@ An independent, open-source public transport planner for buses, trains and trams
 
 ![LuxTransit journey planner showing three scheduled direct connections between Luxembourg Gare Centrale and Kleinbettingen with a saved example journey](docs/screenshots/journey-planner.jpg)
 
-> **Live departure boards:** Departure boards can request official real-time predictions and cancellation updates through LuxTransit’s Cloudflare Worker. Journey planning, line search and full trip details still use scheduled GTFS data. Scheduled departures remain visible if the live service is unavailable. Live updates require an unambiguous scheduled match and are held in memory only. See the [live-board validation and Worker audit](docs/LIVE-BOARD-VALIDATION.md) and [Worker quota policy](worker/README.md).
+> **Live departure updates:** Departure boards and the journey planner’s optional **Check live departures** action can show official predictions and cancellations for buses, trains, trams and school services where available. Journey planning, arrival/transfer times, line search and full trip details remain scheduled. Live updates require an unambiguous scheduled match and are held in memory only. See the [live-board validation and Worker audit](docs/LIVE-BOARD-VALIDATION.md) and [Worker quota policy](worker/README.md).
 
 ## What you can do
 
 | Feature | Description |
 | --- | --- |
-| Journey planner | Compare connections, departure and arrival times, and transfers. |
+| Journey planner | Compare scheduled connections, including dedicated school transport, with optional live departure checks and a late-hours filter (22:00–06:00, all boardings). |
 | Departure boards | Find nearby stops, filter by transport type or line, and see live delay or cancellation updates when available. |
 | Line directory | Explore bus, rail, tram, school and night services, with a rolling 24-hour view or a selected date. |
 | Full trip details | View the scheduled stop-by-stop timeline and route geometry where available. |
@@ -66,7 +66,7 @@ Open [http://localhost:8080](http://localhost:8080). HTTPS or localhost is requi
 
 - No app accounts, in-app analytics or server-side journey planner.
 - Journey calculations and nearby-stop searches run in the browser.
-- Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare Worker. It does not send coordinates or journey queries; the Mobilitéit API key stays in a Cloudflare secret.
+- Live departure lookup sends the selected stop ID, or up to four boarding stop IDs on an explicit journey check, to LuxTransit’s Cloudflare Worker. These IDs can reveal part of a journey; no coordinates or full journey queries are sent; the Mobilitéit API key stays in a Cloudflare secret.
 - Cloudflare and the upstream API may log ordinary requests and IP addresses. Live departure updates require an internet connection.
 - Favourites, explicitly saved journeys and preferences remain in local storage; last-journey storage can be disabled.
 - Clear all personal transit data from Settings.

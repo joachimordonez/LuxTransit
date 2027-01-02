@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-02 — Late-hour and school journeys with live departure checks
+- Include trains and trams alongside buses in late-hours departure boards and line searches; use actual pickup times within the selected service window.
+- Add a planner option for journeys with every vehicle boarding between 22:00 and 06:00, including overnight services and saved-journey preferences. Preserve dedicated school mode and school calendar restrictions.
+- Allow explicit near-now live boarding checks for buses, trains, trams and school services with a four-stop cap, shared quota/cache protections and conservative GTFS matching. Keep scheduled arrival and transfer times; show cancellations prominently and never invent live predictions.
+- Refresh the offline application shell to 20, translate all new controls/messages, update privacy documentation and add routing, live, calendar, cache and browser regression coverage.
+
 ## 2027-01-02 — API quota protection
 - Add the version-controlled server-only Worker and secret-inheriting deployment metadata. Limit valid requests per IP and upstream misses per Cloudflare location; reject invalid requests and fail closed on limiter errors.
 - Bound and sanitize upstream responses, reject redirects, respect provider throttling, and reuse public stop responses for at most 30 seconds where the platform cache is available.

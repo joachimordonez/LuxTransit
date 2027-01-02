@@ -334,5 +334,5 @@ export default {
   "Check up to four boarding stops for delays and cancellations. Arrival and transfer times remain scheduled.": "Check up to four boarding stops for delays and cancellations. Arrival and transfer times remain scheduled.",
   "Checking live departures…": "Checking live departures…",
   "Live departure updates found at {time} on {date}. Arrivals and transfers remain scheduled.": "Live departure updates found at {time} on {date}. Arrivals and transfers remain scheduled.",
-  "No matching live updates available. Showing scheduled times.": "No matching live updates available. Showing scheduled times.",
+  "No matching live updates available. Showing scheduled times.": "No matching live updates available. Showing scheduled times."
 };
