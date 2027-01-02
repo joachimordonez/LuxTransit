@@ -19,7 +19,7 @@ An independent, open-source public transport planner for buses, trains and trams
 
 ![LuxTransit journey planner showing three scheduled direct connections between Luxembourg Gare Centrale and Kleinbettingen with a saved example journey](docs/screenshots/journey-planner.jpg)
 
-> **Live departure boards:** Departure boards can request official real-time predictions and cancellation updates through LuxTransit’s Cloudflare Worker. Journey planning, line search and full trip details still use scheduled GTFS data. Scheduled departures remain visible if the live service is unavailable.
+> **Live departure boards:** Departure boards can request official real-time predictions and cancellation updates through LuxTransit’s Cloudflare Worker. Journey planning, line search and full trip details still use scheduled GTFS data. Scheduled departures remain visible if the live service is unavailable. Live updates require an unambiguous scheduled match and are held in memory only. See the [live-board validation and Worker audit](docs/LIVE-BOARD-VALIDATION.md).
 
 ## What you can do
 

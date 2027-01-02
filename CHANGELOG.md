@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-02 — Live departure-board accuracy and translations
+- Match predictions by line, scheduled minute and destination (including official rail line metadata); keep unmatched services scheduled. Respect explicit cancellation, midnight dates, past-but-delayed departures and predicted departure order.
+- Bound, validate and coalesce live requests and retain scheduled fallback; clear live memory on personal-data deletion. Refresh the offline application shell to 18 without changing GTFS data.
+- Complete all four translation catalogs, including the missing privacy notice, and add deterministic live-board regressions and browser checks.
+- Document the [live validation and Cloudflare audit](docs/LIVE-BOARD-VALIDATION.md), including undeployed rate-limiting and shared-cache recommendations.
+
 ## 2026-12-31 — v0.3–0.4: experience and performance
 - Save, rename, reorder, delete and launch up to 50 frequent journeys locally, independently of automatic last-journey history; add saved-stop and saved-line shortcuts.
 - Make the smaller-screen layouts more compact, keep 44px target sizes for frequently used controls, visible keyboard focus and a skip link, and respect reduced motion.

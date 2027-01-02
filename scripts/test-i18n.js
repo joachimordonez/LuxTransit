@@ -6,19 +6,18 @@ import {clearPersonalData} from '../dist/privacy.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const storage=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};};
 const placeholders=value=>[...value.matchAll(/\{(\w+)\}/g)].map(m=>m[1]).sort();
-test('language catalogs validate their strings and fall back to English for untranslated keys',()=>{
+test('all release catalogs contain exactly the same nonempty keys and parameters',()=>{
  const keys=Object.keys(messages.en).sort();
  assert.ok(keys.length>=280);
  for(const [language,catalog] of Object.entries(messages)){
+   assert.deepEqual(Object.keys(catalog).sort(),keys,language+': translation completeness');
    for(const [key,value] of Object.entries(catalog)){
      assert.ok(Object.hasOwn(messages.en,key),language+': unexpected key '+key);
      assert.equal(typeof value,'string');
      assert.ok(value.trim(),language+': '+key);
      assert.deepEqual(placeholders(value),placeholders(key),language+': '+key);
    }
-   for(const key of keys){
-     if(!Object.hasOwn(catalog,key))assert.equal(t(key,{},language),messages.en[key],language+': English fallback for '+key);
-   }
+   assert.equal(t('Unknown development string',{},language),'Unknown development string');
  }
 });
 test('browser preferences and local override use supported languages, with English fallback',()=>{

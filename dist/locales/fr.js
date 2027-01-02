@@ -1,4 +1,3 @@
-// LuxTransit interface messages. Keys remain identical across languages.
 export default {
   "Luxembourg's official scheduled departures, wherever you go.": "Horaires officiels des départs au Luxembourg, où que vous soyez.",
   "LuxTransit — journey planner": "LuxTransit — calculateur d’itinéraires",
@@ -313,5 +312,20 @@ export default {
   "Rename {name}": "Renommer {name}",
   "Delete": "Supprimer",
   "Delete {name}": "Supprimer {name}",
-  "Enter a journey name.": "Saisissez un nom de trajet."
+  "Enter a journey name.": "Saisissez un nom de trajet.",
+  "Journey plans and line timetables use scheduled GTFS data. Departure boards may show live Mobilitéit delay and cancellation updates when available.": "Les itinéraires et les horaires des lignes utilisent les données GTFS théoriques. Les tableaux de départs peuvent afficher les retards et les annulations de Mobilitéit en temps réel, lorsque ces informations sont disponibles.",
+  "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards may show live delay, cancellation and departure updates from Mobilitéit. Journey plans and line timetables remain scheduled, and vehicle positions are not shown.": "LuxTransit utilise les horaires GTFS officiels du Luxembourg. Les tableaux de départs peuvent afficher les retards, les annulations et les départs actualisés en temps réel par Mobilitéit. Les itinéraires et les horaires des lignes restent théoriques ; les positions des véhicules ne sont pas affichées.",
+  "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.": "Les arrêts, lignes et trajets enregistrés, le dernier arrêt sélectionné et (si activé) le dernier trajet sont conservés dans ce navigateur. La recherche d’arrêts à proximité utilise la position sur cet appareil. La recherche de départs en temps réel envoie l’identifiant de l’arrêt sélectionné au proxy Cloudflare de LuxTransit ; elle n’envoie ni coordonnées ni requêtes d’itinéraires. Cloudflare et l’API de Mobilitéit peuvent journaliser les requêtes et les adresses IP.",
+  "The Mobilitéit API key is stored as a Cloudflare secret and is not included in the app or sent to your browser.": "La clé API de Mobilitéit est stockée en tant que secret Cloudflare ; elle n’est ni incluse dans l’application ni envoyée à votre navigateur.",
+  "Loading live data…": "Chargement des données en temps réel…",
+  "Live data · checked at {time}": "Temps réel · vérifié à {time}",
+  "Scheduled departures · live updates unavailable": "Départs théoriques · temps réel indisponible",
+  "Scheduled departures": "Départs théoriques",
+  "Scheduled {time}": "Prévu à {time}",
+  "Live · {time}": "Temps réel · {time}",
+  "Cancelled": "Annulé",
+  "{minutes} min late": "{minutes} min de retard",
+  "{minutes} min early": "{minutes} min d’avance",
+  "Cancelled, scheduled {time}": "Annulé, prévu à {time}",
+  "Scheduled times unless live updates are shown.": "Horaires théoriques sauf indication en temps réel."
 };

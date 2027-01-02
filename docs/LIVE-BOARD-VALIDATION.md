@@ -1,0 +1,37 @@
+# Live departure board validation — 2 January 2027
+
+Reviewed the deployed Worker configuration and application at `d70c5534c84130b6008a1986d2caeb8610d84bc6` before making changes. No secret value was requested, logged or copied; no Worker deployment or configuration changes were made. The change deliberately does not enable live journey planning or vehicle tracking.
+
+## Confirmed defects and corrections
+
+| Before | After |
+| --- | --- |
+| A unique line/time match could annotate the wrong destination. | Match the line, scheduled minute, destination and explicit vehicle mode; reject ambiguous matches in either feed. Missing or differently named destinations stay scheduled. |
+| Train names such as `RE 6814` failed to match GTFS `RE`. | Use the official `ProductAtStop.line` when present; recognize the observed rail category/number format as a fallback without treating arbitrary bus numbers as train numbers. |
+| Missing real-time information was interpreted as an on-time prediction; any successful response labelled the board live. | Require explicit valid real-time timestamps or an explicit cancellation. Mark the board live only if a visible row actually has a matched update. |
+| A delayed service whose scheduled time passed could disappear, and rows stayed in scheduled order. | Look back two hours for matched delayed services, remove predictions already elapsed and order by predicted departure, keeping original scheduled time and trip references. Cancellation is shown for future scheduled rows. |
+| A date-free midnight crossing could be interpreted incorrectly. | Compare validated calendar days, including extended times (24–47h); do not infer an ambiguous missing real-time date. Show the real-time date if it differs from the scheduled date. |
+| Unbounded live cache, no content-type check and whole-response allocation before length checking. | 32-stop in-memory cache with coalesced requests, 30-second success / 15-second failure TTL, 8-second abort, cancellation on personal-data wipe, 1 MB streamed JSON bound and maximum 250 API rows; no live service-worker cache or browser storage. |
+| The static departure-board notice claimed scheduled-only and the full settings privacy sentence was not in the English catalog. | Correct the notice, translate the complete privacy paragraph and restore strict catalog completeness. |
+
+Real production endpoint smoke test: on 2 January 2027, an ordinary request for Luxembourg, Gare Centrale with the deployed site's allowed origin returned HTTP 200 and 19 departure records. The returned train names included `RE 6814` for Pétange, Gare, with `ProductAtStop.line = RE` and explicit real-time date and time. Only public transport fields were inspected. No genuine cancellation was observed; cancellation, ambiguous matching, midnight, failure, and early/late behavior are exercised with deterministic fixtures. This is not a comprehensive timetable or live-accuracy comparison. Real-time results can be incomplete or unmatched (e.g. differing destination strings, API-only services or past delays beyond two hours); unmatched scheduled results are retained. The public GTFS data and its SHA-256 integrity manifest are unchanged.
+
+## Deployed Cloudflare Worker: read-only audit
+
+| Control | Observed state | Follow-up |
+| --- | --- | --- |
+| Secret handling | Mobilitéit key is configured as a `secret_text` binding; the browser sends only a public stop ID. Upstream endpoint is fixed HTTPS, errors are generic, no explicit console logging in the reviewed script. | Keep that boundary. The upstream API requires a query credential; reject upstream redirects and ensure URLs/query strings and exceptions cannot reveal it. No actual credential leak was established. |
+| CORS and validation | GET + OPTIONS and exact path; production Site origin is allowlisted. Requests from other browser origins (including localhost) are rejected. Origin-less clients still reach the public Worker; Origin is not authentication. Stop ID currently accepts letters, digits, underscore and hyphen up to 40 characters. | Require exactly one nine-digit stopId (the format used by the app), reject unknown/duplicate parameters, and configure any additional development origins explicitly. Never rely on CORS alone for abuse protection. |
+| Rate limiting | No rate-limiter binding or request throttling in the deployed Worker source. Account-level controls outside the inspected Worker were not established. | Add a Worker rate-limiting binding or appropriate WAF rate limit, return HTTP 429 on excess. Example starting policy: 30 requests per minute per IP, reviewed against actual usage and shared networks. A binding is location-local and approximate, not a global quota. |
+| Shared caching | Response says `Cache-Control: no-store`; no shared cache in Worker source. Each cache miss in a user's browser can go upstream. | Cache only sanitized successful responses by normalized public stop ID for at most 30 seconds; never include the key, cookies, client identifiers or origin-specific headers in the cache key/payload. Generate CORS headers on the final response. Cloudflare Cache API is per data center, not global. |
+| Response handling | Checks upstream status and presence of a Departure array, but returns the full upstream object and has no explicit body limit, redirect rejection, or item schema. Upstream timeout is 10 seconds, longer than the app's 8 seconds. | Bound bytes/rows, project only required transport fields (including line and mode), validate each record, return generic errors, reject redirects and set upstream timeout below the frontend timeout. |
+| Logs/privacy | Worker observability, invocation logs and full sampling were enabled at review. Actual log contents, retention and any upstream URL capture were not inspected. | Enable query-string redaction where supported; minimize sampling/retention to operational needs and never log secrets or raw upstream URLs. Public stop lookups and IP addresses may be visible to infrastructure, as disclosed in privacy settings. |
+
+Reference: [Cloudflare rate limiter](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/), [Cache behavior](https://developers.cloudflare.com/workers/reference/how-the-cache-works/), [Workers Logs and query redaction](https://developers.cloudflare.com/workers/observability/logs/workers-logs/). No load/abuse test was performed to avoid unnecessary upstream requests. The production rate-limit, shared cache, logging and response-minimization controls remain deployment follow-ups; this update does not claim that they already exist.
+
+## Verification
+
+- Baseline: `npm test` — 53/53 passing.
+- After English fixes and localization: 62/62 Node tests and 4/4 Python tests; regenerated timetable manifest identical.
+- The new browser test uses a mock API (no production requests) and the existing bundled timetable. It covers English predictions/cancellations, ordering, scheduled fallback, planned-board isolation, no initial planner request, and dynamic labels at 320–1280 px in French, German and Luxembourgish. The existing browser suites check language persistence, layouts, offline operation, and saved journeys. All are wired into the security/regression workflow.
+- Local Playwright is installed but its Chromium executable is missing, so local browser execution could not be completed. GitHub Actions is the browser verification environment; consult the release commit's Actions results before merging.

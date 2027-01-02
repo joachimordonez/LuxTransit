@@ -1,4 +1,3 @@
-// LuxTransit interface messages. Keys remain identical across languages.
 export default {
   "Luxembourg's official scheduled departures, wherever you go.": "Offizielle Abfahrtszeiten für Luxemburg, wo immer Sie sind.",
   "LuxTransit — journey planner": "LuxTransit — Routenplaner",
@@ -313,5 +312,20 @@ export default {
   "Rename {name}": "{name} umbenennen",
   "Delete": "Löschen",
   "Delete {name}": "{name} löschen",
-  "Enter a journey name.": "Geben Sie einen Namen für die Fahrt ein."
+  "Enter a journey name.": "Geben Sie einen Namen für die Fahrt ein.",
+  "Journey plans and line timetables use scheduled GTFS data. Departure boards may show live Mobilitéit delay and cancellation updates when available.": "Die Routenplanung und die Linienfahrpläne verwenden die planmäßigen GTFS-Daten. Die Abfahrtstafeln können Echtzeitinformationen von Mobilitéit zu Verspätungen und Ausfällen anzeigen, sofern diese verfügbar sind.",
+  "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards may show live delay, cancellation and departure updates from Mobilitéit. Journey plans and line timetables remain scheduled, and vehicle positions are not shown.": "LuxTransit nutzt die offiziellen GTFS-Fahrpläne Luxemburgs. Die Abfahrtstafeln können Echtzeitinformationen von Mobilitéit zu Verspätungen, Ausfällen und Abfahrtszeiten anzeigen. Routenplanung und Linienfahrpläne verwenden weiterhin die planmäßigen Daten; Fahrzeugpositionen werden nicht angezeigt.",
+  "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.": "Gespeicherte Haltestellen, Linien und Fahrten, die zuletzt ausgewählte Haltestelle und (falls aktiviert) die letzte Fahrt werden in diesem Browser gespeichert. Für die Suche nach Haltestellen in der Nähe wird der Standort auf diesem Gerät verwendet. Die Echtzeitabfrage sendet die Kennung der ausgewählten Haltestelle an den Cloudflare-Proxy von LuxTransit; Koordinaten oder Anfragen zur Routenplanung werden nicht übertragen. Cloudflare und die Mobilitéit-API können Anfragen und IP-Adressen protokollieren.",
+  "The Mobilitéit API key is stored as a Cloudflare secret and is not included in the app or sent to your browser.": "Der API-Schlüssel von Mobilitéit wird als Geheimnis bei Cloudflare gespeichert und ist weder in der App enthalten noch wird er an Ihren Browser gesendet.",
+  "Loading live data…": "Echtzeitdaten werden geladen…",
+  "Live data · checked at {time}": "Echtzeitdaten · geprüft um {time}",
+  "Scheduled departures · live updates unavailable": "Planmäßige Abfahrten · keine Echtzeitdaten",
+  "Scheduled departures": "Planmäßige Abfahrten",
+  "Scheduled {time}": "Planmäßig {time}",
+  "Live · {time}": "Echtzeit · {time}",
+  "Cancelled": "Fällt aus",
+  "{minutes} min late": "{minutes} Min. später",
+  "{minutes} min early": "{minutes} Min. früher",
+  "Cancelled, scheduled {time}": "Fällt aus, planmäßig {time}",
+  "Scheduled times unless live updates are shown.": "Planmäßige Zeiten, sofern keine Echtzeitdaten angezeigt werden."
 };

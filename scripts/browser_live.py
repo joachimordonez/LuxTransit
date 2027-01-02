@@ -2,11 +2,13 @@
 from functools import partial
 from http.server import ThreadingHTTPServer
 import os
+import re
 import threading
 from datetime import datetime, timezone
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright, expect
 from browser_i18n import ROOT, QuietHandler, layout
+from check_spelling import catalog
 
 API='https://luxtransit-api.joachimordonez.workers.dev/api/departures'
 DATE='2026-12-31'
@@ -51,7 +53,7 @@ def run():
             expect(rows.first).to_contain_text('8 min early')
             cancelled=rows.filter(has_text='Longwy, Gare').first
             expect(cancelled).to_contain_text('Cancelled')
-            expect(cancelled).to_have_attribute('aria-label',__import__('re').compile('Cancelled, scheduled 12:04'))
+            expect(cancelled).to_have_attribute('aria-label',re.compile('Cancelled, scheduled 12:04'))
             delayed=rows.filter(has_text='Pétange, Gare').first
             expect(delayed).to_contain_text('12:08')
             expect(delayed).to_contain_text('5 min late')
@@ -75,6 +77,29 @@ def run():
             assert len(requests)==3, 'planned board queried live API'
             assert not errors, errors
             context.close()
+            # A fresh context per language proves translated dynamic labels, not just
+            # catalog completeness; the existing i18n suite checks offline persistence.
+            mode='predictions'
+            for lang in ('fr','de','lb'):
+                ctx=browser.new_context(locale=lang,viewport={'width':320,'height':812})
+                ctx.route(API+'?*',mock)
+                localized=ctx.new_page()
+                localized.clock.install(time=datetime(2026,12,31,11,tzinfo=timezone.utc))
+                localized.goto(f'http://127.0.0.1:{server.server_port}/',wait_until='domcontentloaded')
+                expect(localized.locator('#j-find')).to_be_enabled(timeout=60000)
+                expect(localized.locator('html')).to_have_attribute('lang',lang)
+                localized.locator('#view-departures').click()
+                strings=catalog(lang)
+                expect(localized.locator('#board-sub')).to_contain_text(strings['Live data · checked at {time}'].split('{time}')[0].strip(),timeout=20000)
+                rows=localized.locator('#departures .departure-click')
+                expect(rows.first).to_contain_text('Trier, Hafenstrasse')
+                expect(rows.first).to_contain_text(strings['{minutes} min early'].format(minutes=8))
+                expect(rows.filter(has_text='Longwy, Gare').first).to_contain_text(strings['Cancelled'])
+                expect(rows.filter(has_text='Pétange, Gare').first).to_contain_text(strings['{minutes} min late'].format(minutes=5))
+                for width in (320,375,768,1280):
+                    localized.set_viewport_size({'width':width,'height':900})
+                    layout(localized,f'{lang}/live/{width}')
+                ctx.close()
             browser.close()
         print('Live board: prediction, destination matching, early/late ordering, cancellation, scheduled-only and HTTP fallback, planned-board isolation, mobile layout and no startup request passed.')
     finally:

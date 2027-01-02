@@ -1,4 +1,3 @@
-// LuxTransit interface messages. Keys remain identical across languages.
 export default {
   "Luxembourg's official scheduled departures, wherever you go.": "Offiziell Fuerpläng fir Lëtzebuerg, egal wou Dir sidd.",
   "LuxTransit — journey planner": "LuxTransit — Reesplaner",
@@ -313,5 +312,20 @@ export default {
   "Rename {name}": "{name} ëmbenennen",
   "Delete": "Läschen",
   "Delete {name}": "{name} läschen",
-  "Enter a journey name.": "Gitt en Numm fir d’Rees an."
+  "Enter a journey name.": "Gitt en Numm fir d’Rees an.",
+  "Journey plans and line timetables use scheduled GTFS data. Departure boards may show live Mobilitéit delay and cancellation updates when available.": "D’Planung vun de Reesen an d’Fuerpläng vun de Linne baséieren op de geplangte GTFS-Donnéeën. Op den Tafele mat den Offaarte kënne Verspéidungen an Ausfäll vu Mobilitéit an Echtzäit ugewise ginn, wann déi Informatioune verfügbar sinn.",
+  "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards may show live delay, cancellation and departure updates from Mobilitéit. Journey plans and line timetables remain scheduled, and vehicle positions are not shown.": "LuxTransit benotzt den offizielle Lëtzebuerger GTFS-Fuerplang. Op den Tafele mat den Offaarte kënne Verspéidungen, Ausfäll an aktualiséiert Zäite fir d’Offaarte vu Mobilitéit an Echtzäit ugewise ginn. D’Planung vun de Reesen an d’Fuerpläng vun de Linne baséieren op de geplangten Zäiten. D’Positioune vun de Gefierer ginn net ugewisen.",
+  "Saved stops, lines, journeys, your last selected stop and (if enabled) your last journey are stored in this browser. Nearby stop calculation uses location on this device. Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare proxy; it does not send coordinates or journey queries. Cloudflare and the upstream API may log requests and IP addresses.": "Gespäichert Arrêten, Linnen a Reesen, de leschten ausgewielten Arrêt an (wann aktivéiert) déi lescht Rees ginn an dësem Browser gespäichert. Fir Arrêten an der Géigend ze fannen, gëtt de Standuert op dësem Apparat benotzt. Fir d’Offaarten an Echtzäit ofzeruffen, gëtt d’Nummer vum ausgewielten Arrêt un de Cloudflare-Proxy vu LuxTransit geschéckt. Et gi keng Koordinaten oder Ufroen zur Reesplanung geschéckt. Cloudflare an d’API vu Mobilitéit kënnen Ufroen an IP-Adressen protokolléieren.",
+  "The Mobilitéit API key is stored as a Cloudflare secret and is not included in the app or sent to your browser.": "Den API-Schlëssel vu Mobilitéit gëtt als Geheimnis bei Cloudflare gespäichert. En ass net an der App enthalen a gëtt net un Äre Browser geschéckt.",
+  "Loading live data…": "Donnéeën an Echtzäit gi gelueden…",
+  "Live data · checked at {time}": "Echtzäitdonnéeën · kontrolléiert um {time}",
+  "Scheduled departures · live updates unavailable": "Offaarten nom Fuerplang · keng Echtzäitdonnéeën",
+  "Scheduled departures": "Offaarten nom Fuerplang",
+  "Scheduled {time}": "Geplangt {time}",
+  "Live · {time}": "Echtzäit · {time}",
+  "Cancelled": "Fält aus",
+  "{minutes} min late": "{minutes} Min. Verspéidung",
+  "{minutes} min early": "{minutes} Min. méi fréi",
+  "Cancelled, scheduled {time}": "Fält aus, geplangt {time}",
+  "Scheduled times unless live updates are shown.": "Zäiten nom Fuerplang, ausser et ginn Echtzäitdonnéeën ugewisen."
 };
