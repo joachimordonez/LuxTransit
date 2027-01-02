@@ -12,7 +12,7 @@ const TYPE={bus:t('Bus'),tram:t('Tram'),train:t('Train'),other:t('Transport')};c
 const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const RIGHT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
 let favorites=new Set((Array.isArray(load('favorites',[]))?load('favorites',[]):[]).filter(s=>typeof s==='string'));
-let boardInitialized=false,locationRequest=0;let shardCache=new Map();let installPrompt=null;let planner=null;let lines=null;let tripViewer=null;
+let boardInitialized=false,locationRequest=0;let shardCache=new Map(),liveCache=new Map();let installPrompt=null;let planner=null;let lines=null;let tripViewer=null;
 const node=(tag,cls,content)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(content!==undefined)n.textContent=content;return n;};
 
 function standalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
@@ -22,10 +22,78 @@ function renderResults(){els.results.dataset.mode=state.queryMode==='nearby'?'ne
 function renderFavorites(){els.fav.replaceChildren();const st=state.stops.filter(s=>favorites.has(s[0]));for(const stop of st)els.fav.append(stopButton(stop));els.favEmpty.hidden=st.length>0;els.favCount.textContent=st.length?fmtNumber(st.length):'';const saved=state.selected&&favorites.has(state.selected[0]);els.star.classList.toggle('savedstar',!!saved);els.star.disabled=!state.selected;els.star.setAttribute('aria-label',saved?t('Remove stop from favourites'):t('Add stop to favourites'));els.star.title=saved?t('Remove from favourites'):t('Add to favourites');els.star.setAttribute('aria-pressed',String(!!saved));}
 function showState(message){els.list.replaceChildren(node('div','state',message));els.status.textContent='';els.more.hidden=true;}
 function getShard(key,force=false){if(force)shardCache.delete(key);if(shardCache.has(key)){const cached=shardCache.get(key);shardCache.delete(key);shardCache.set(key,cached);return cached;}if(!shardCache.has(key)){const p=fetchJSON(`data/board-${key}.json`,{catalog:state.catalog,stops:state.stops}).catch(e=>{shardCache.delete(key);throw e});shardCache.set(key,p);while(shardCache.size>16)shardCache.delete(shardCache.keys().next().value);}return shardCache.get(key);}
+const LIVE_API="https://luxtransit-api.joachimordonez.workers.dev";
+function liveStopId(stop){const match=/^000(\d{9})$/.exec(stop?.[0]??"");return match?.[1]??null;}
+function canonicalLiveStamp(date,time){
+ if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date)||typeof time!=="string")return null;
+ const dateMs=Date.parse(date+"T00:00:00Z");
+ if(!Number.isFinite(dateMs)||new Date(dateMs).toISOString().slice(0,10)!==date)return null;
+ const match=/^(\d{2}):([0-5]\d)(?::([0-5]\d))?$/.exec(time);
+ if(!match)return null;
+ let hour=Number(match[1]),day=date;
+ if(hour>47)return null;
+ if(hour>=24){day=shiftDate(date,Math.floor(hour/24));hour%=24;}
+ return {date:day,time:String(hour).padStart(2,"0")+":"+match[2]};
+}
+function liveLine(value){return fold(String(value??"").replace(/^(bus|tram|train)\s*/i,"")).replace(/\s+/g,"");}
+function getLiveRecord(stop,force=false){
+ const apiStopId=liveStopId(stop);if(!apiStopId)return null;
+ if(force)liveCache.delete(stop[0]);
+ const now=Date.now();let record=liveCache.get(stop[0]);
+ if(record&&now<record.expiresAt)return record;
+ record={status:"loading",departures:[],expiresAt:now+15000,promise:null,refreshScheduled:false,checkedAt:null};
+ record.promise=(async()=>{
+  try{
+   const url=new URL("/api/departures",LIVE_API);url.searchParams.set("stopId",apiStopId);
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+   let response,body;
+   try{response=await fetch(url,{headers:{Accept:"application/json"},cache:"no-store",redirect:"error",signal:controller.signal});body=await response.text();}
+   finally{clearTimeout(timer);}
+   if(!response.ok||body.length>1000000)throw new Error("Live request unavailable");
+   const payload=JSON.parse(body);
+   if(!Array.isArray(payload?.Departure))throw new Error("Invalid live response");
+   record.departures=payload.Departure.slice(0,250).filter(item=>item&&typeof item==="object").map(item=>({
+    name:typeof item.name==="string"?item.name:"",
+    direction:typeof item.direction==="string"?item.direction:"",
+    date:item.date,time:item.time,rtDate:item.rtDate,rtTime:item.rtTime,
+    cancelled:item.cancelled===true||(typeof item.JourneyStatus==="string"&&/cancel/i.test(item.JourneyStatus))
+   }));
+   record.status="ready";record.checkedAt=fmtTime(luxClock().seconds);record.expiresAt=Date.now()+30000;
+  }catch{record.status="error";record.departures=[];record.expiresAt=Date.now()+15000;}
+  return record;
+ })();
+ liveCache.set(stop[0],record);return record;
+}
+function applyLiveDepartures(departures,liveItems,baseDate){
+ const byKey=new Map();
+ for(const item of liveItems){
+  const stamp=canonicalLiveStamp(item.date,item.time),line=liveLine(item.name);
+  if(!stamp||!line)continue;
+  const key=line+"|"+stamp.date+"|"+stamp.time,items=byKey.get(key)??[];
+  items.push(item);byKey.set(key,items);
+ }
+ return departures.map(item=>{
+  const seconds=((item.absolute%DAY)+DAY)%DAY;
+  const scheduled=shiftDate(baseDate,Math.floor(item.absolute/DAY))+"|"+
+   String(Math.floor(seconds/3600)).padStart(2,"0")+":"+String(Math.floor(seconds%3600/60)).padStart(2,"0");
+  const candidates=byKey.get(liveLine(item.line)+"|"+scheduled)??[];
+  let match=null;
+  if(candidates.length===1)match=candidates[0];
+  else if(candidates.length>1){
+   const direction=fold(item.head),directed=candidates.filter(candidate=>candidate.direction&&fold(candidate.direction)===direction);
+   if(directed.length===1)match=directed[0];
+  }
+  if(!match)return item;
+  const planned=canonicalLiveStamp(match.date,match.time),actual=canonicalLiveStamp(match.rtDate||match.date,match.rtTime||match.time);
+  if(!planned||!actual)return item;
+  const delayMinutes=Math.round((Date.parse(actual.date+"T"+actual.time+":00Z")-Date.parse(planned.date+"T"+planned.time+":00Z"))/60000);
+  return {...item,live:{time:actual.time,delayMinutes,cancelled:match.cancelled}};
+ });
+}
 function clearLine(){state.routeId=null;$('board-line').value='';}
 function setFilter(filter){state.filter=filter;state.visible=12;document.querySelectorAll('.filter').forEach(b=>{b.classList.toggle('active',b.dataset.kind===filter);b.setAttribute('aria-pressed',String(b.dataset.kind===filter));});}
 async function selectStop(stop,scroll=false,force=false,preserveLine=false,remember=true){
- if(!stop)return;boardInitialized=true;if(!preserveLine&&!force&&state.selected?.[0]!==stop[0])clearLine();
+ if(!stop)return;if(force)liveCache.delete(stop[0]);boardInitialized=true;if(!preserveLine&&!force&&state.selected?.[0]!==stop[0])clearLine();
  state.selected=stop;state.groups=null;state.error=null;state.loading=true;state.visible=12;state.renderId++;const request=++state.request;
  if(remember)save('lastStop',stop[0]);els.name.textContent=stop[1];els.sub.textContent=t('Luxembourg public transport · scheduled departures');renderResults();renderFavorites();showState(t('Loading departures…'));$('board-scope').hidden=true;
  if(scroll&&matchMedia('(max-width:760px)').matches)document.querySelector('.board').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
@@ -54,6 +122,23 @@ async function renderDepartures(){
   if(nearby){scope.hidden=false;scope.textContent=t('No matching departures at {stop}. Showing nearby stops within 500 m (straight-line distance).',{stop:selected[1]});}
  }
  if(renderId!==state.renderId)return;
+ const liveEligible=!state.planning&&ref.date===luxClock().date&&!nearby&&selected;
+ if(liveEligible){
+  const liveRecord=getLiveRecord(selected);
+  if(liveRecord?.status==="loading"){
+   els.sub.textContent=t("Loading live data…");
+   if(!liveRecord.refreshScheduled){
+    liveRecord.refreshScheduled=true;
+    liveRecord.promise.then(()=>{
+     liveRecord.refreshScheduled=false;
+     if(state.selected?.[0]===selected[0]&&!state.planning&&!$("departure-view").hidden)renderDepartures();
+    });
+   }
+  }else if(liveRecord?.status==="ready"){
+   departures=applyLiveDepartures(departures,liveRecord.departures,ref.date);
+   els.sub.textContent=t("Live data · checked at {time}",{time:liveRecord.checkedAt});
+  }else els.sub.textContent=t("Scheduled departures · live updates unavailable");
+ }else els.sub.textContent=t("Scheduled departures");
  els.list.replaceChildren();
  if(!departures.length&&nearbyFailures){showState(t('Some nearby departure boards could not be loaded. Check your connection and tap Refresh.'));return;}
  if(!departures.length){showState(t('No scheduled departures match this filter at this stop or nearby in the next 72 hours. Try a different line, stop or date.'));const reset=node('button','secondary board-reset',t('Clear filters'));reset.type='button';reset.addEventListener('click',()=>{clearLine();setFilter('all');renderDepartures();});if(filter!=='all'||line)els.list.append(reset);return;}
@@ -64,9 +149,16 @@ async function renderDepartures(){
   dest.append(node('div','details',detail));if(nearby)dest.append(node('div','boarding-location',t('Board at {stop} · {distance} m',{stop:x.stop[1],distance:fmtNumber(x.meters)})));
   dest.append(node('span','trip-open-label',t('Full route')));
   const dateOffset=Math.floor(x.absolute/DAY),time=fmtTime(x.absolute),delta=Math.ceil((x.absolute-ref.seconds)/60);const timeBox=node('div','deptime');
-  if(state.planning){timeBox.append(node('strong','',time));timeBox.append(node('small','',fmtDate(shiftDate(ref.date,dateOffset))));}
-  else{const label=dateOffset===0&&delta<60?delta<=0?t('Due'):t('{minutes} min',{minutes:fmtNumber(delta)}):time;timeBox.append(node('strong','',label));timeBox.append(node('small','',dateOffset?`${relativeDay(dateOffset)} · ${time}`:label===time?t('Scheduled'):time));}
-  row.setAttribute('aria-label',t('{line} to {destination}, {time}, board at {stop}. View full route',{line:x.line,destination:x.head,time,stop:x.stop[1]}));
+  if(x.live?.cancelled){
+   timeBox.append(node('strong','live-cancelled',t('Cancelled')));
+   timeBox.append(node('small','',t('Scheduled {time}',{time})));
+  }else if(x.live&&x.live.delayMinutes!==0){
+   const delayKey=x.live.delayMinutes>0?'{minutes} min late':'{minutes} min early';
+   timeBox.append(node('strong','live-time',x.live.time));
+   timeBox.append(node('small','live-note',t('Scheduled {time}',{time})+' · '+t(delayKey,{minutes:fmtNumber(Math.abs(x.live.delayMinutes))})));
+  }else if(state.planning){timeBox.append(node('strong','',time));timeBox.append(node('small','',fmtDate(shiftDate(ref.date,dateOffset))));}
+  else{const label=dateOffset===0&&delta<60?delta<=0?t('Due'):t('{minutes} min',{minutes:fmtNumber(delta)}):time;timeBox.append(node('strong','',label));timeBox.append(node('small','',x.live?t('Live · {time}',{time:x.live.time}):dateOffset?`${relativeDay(dateOffset)} · ${time}`:label===time?t('Scheduled'):time));}
+  row.setAttribute('aria-label',t('{line} to {destination}, {time}, board at {stop}. View full route',{line:x.line,destination:x.head,time:x.live?.cancelled?t('Cancelled, scheduled {time}',{time}):x.live?.time??time,stop:x.stop[1]}));
   row.append(pill,dest,timeBox);row.addEventListener('click',()=>tripViewer.open({...x,baseDate:ref.date,stopIndex:state.stops.indexOf(x.stop)}));els.list.append(row);
  }
  els.more.hidden=departures.length<=state.visible;els.status.textContent=nearby?plural(Math.min(state.visible,departures.length),'Showing {count} scheduled departure from nearby stops','Showing {count} scheduled departures from nearby stops'):plural(Math.min(state.visible,departures.length),'Showing {count} scheduled departure','Showing {count} scheduled departures');

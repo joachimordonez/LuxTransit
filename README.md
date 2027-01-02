@@ -19,14 +19,14 @@ An independent, open-source public transport planner for buses, trains and trams
 
 ![LuxTransit journey planner showing three scheduled direct connections between Luxembourg Gare Centrale and Kleinbettingen with a saved example journey](docs/screenshots/journey-planner.jpg)
 
-> **Scheduled data only:** LuxTransit currently uses official GTFS timetables, not live delays, cancellations or vehicle positions. For live information, consult [Mobilitéit](https://www.mobiliteit.lu/en/).
+> **Live departure boards:** Departure boards can request official real-time predictions and cancellation updates through LuxTransit’s Cloudflare Worker. Journey planning, line search and full trip details still use scheduled GTFS data. Scheduled departures remain visible if the live service is unavailable.
 
 ## What you can do
 
 | Feature | Description |
 | --- | --- |
 | Journey planner | Compare connections, departure and arrival times, and transfers. |
-| Departure boards | Find nearby stops, filter by transport type or line, and browse scheduled departures. |
+| Departure boards | Find nearby stops, filter by transport type or line, and see live delay or cancellation updates when available. |
 | Line directory | Explore bus, rail, tram, school and night services, with a rolling 24-hour view or a selected date. |
 | Full trip details | View the scheduled stop-by-stop timeline and route geometry where available. |
 | Personalize | Save stops, lines and frequent journeys locally; rename, reorder and launch journeys with one tap; choose light, dark, device-matching or OG Fuchsia appearance. |
@@ -66,6 +66,8 @@ Open [http://localhost:8080](http://localhost:8080). HTTPS or localhost is requi
 
 - No app accounts, in-app analytics or server-side journey planner.
 - Journey calculations and nearby-stop searches run in the browser.
+- Live departure lookup sends the selected stop ID to LuxTransit’s Cloudflare Worker. It does not send coordinates or journey queries; the Mobilitéit API key stays in a Cloudflare secret.
+- Cloudflare and the upstream API may log ordinary requests and IP addresses. Live departure updates require an internet connection.
 - Favourites, explicitly saved journeys and preferences remain in local storage; last-journey storage can be disabled.
 - Clear all personal transit data from Settings.
 - Hosting providers may still log ordinary web requests; no promise of anonymous or log-free hosting is made.
@@ -102,7 +104,7 @@ Do not include API credentials, private information or unnecessary dependencies.
 - [x] Scheduled journeys, departures and line timetables
 - [x] Offline caching and local preferences
 - [x] Four-language interface
-- [ ] Real-time API integration — pending API access and validation
+- [x] Mobilitéit API secret configured; live departure-board integration in this branch
 
 See the [changelog](CHANGELOG.md) for completed updates. Future API credentials must remain server-side.
 
