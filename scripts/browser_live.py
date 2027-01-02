@@ -28,7 +28,9 @@ def run():
                 parsed=urlparse(route.request.url)
                 assert parse_qs(parsed.query)=={'stopId':['200405060']}, parsed.query
                 requests.append(parsed.path)
-                if mode=='failure':
+                if mode=='quota':
+                    route.fulfill(status=429,content_type='application/json',headers={'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'Retry-After','Retry-After':'60'},json={})
+                elif mode=='failure':
                     route.fulfill(status=503,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},json={})
                 else:
                     rows=[
@@ -70,11 +72,21 @@ def run():
             expect(page.locator('#board-sub')).to_have_text('Scheduled departures · live updates unavailable',timeout=20000)
             assert len(requests)==3
             expect(rows.first).to_contain_text('Pétange, Gare')
+            mode='quota'
+            page.locator('#refresh').click()
+            expect(page.locator('#board-sub')).to_have_text('Scheduled departures · live updates unavailable',timeout=20000)
+            expect(rows.first).to_contain_text('Pétange, Gare')
+            assert len(requests)==4
+            # Explicit refresh must not bypass the server's 60-second cooldown.
+            page.locator('#refresh').click()
+            expect(page.locator('#board-sub')).to_have_text('Scheduled departures · live updates unavailable',timeout=20000)
+            expect(rows.first).to_contain_text('Pétange, Gare')
+            assert len(requests)==4, 'manual refresh bypassed Retry-After'
             page.locator('#plan').click()
             expect(page.locator('#board-sub')).to_have_text('Scheduled departures')
             page.locator('#refresh').click()
             expect(rows.first).to_be_visible(timeout=20000)
-            assert len(requests)==3, 'planned board queried live API'
+            assert len(requests)==4, 'planned board queried live API'
             assert not errors, errors
             context.close()
             # A fresh context per language proves translated dynamic labels, not just
@@ -101,7 +113,7 @@ def run():
                     layout(localized,f'{lang}/live/{width}')
                 ctx.close()
             browser.close()
-        print('Live board: prediction, destination matching, early/late ordering, cancellation, scheduled-only and HTTP fallback, planned-board isolation, mobile layout and no startup request passed.')
+        print('Live board: prediction, destination matching, early/late ordering, cancellation, scheduled-only and HTTP fallback, HTTP 429 cooldown, planned-board isolation, mobile layout and no startup request passed.')
     finally:
         server.shutdown()
 if __name__=='__main__': run()

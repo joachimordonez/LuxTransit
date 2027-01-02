@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-02 — API quota protection
+- Add the version-controlled server-only Worker and secret-inheriting deployment metadata. Limit valid requests per IP and upstream misses per Cloudflare location; reject invalid requests and fail closed on limiter errors.
+- Bound and sanitize upstream responses, reject redirects, respect provider throttling, and reuse public stop responses for at most 30 seconds where the platform cache is available.
+- Honor HTTP 429 Retry-After in the browser across stops and manual refresh; retain the existing translated scheduled fallback and versioned offline shell (19).
+- Add quota, cache, response-validation and fallback regression tests. See [Worker operations and quota policy](worker/README.md).
+
 ## 2027-01-02 — Live departure-board accuracy and translations
 - Match predictions by line, scheduled minute and destination (including official rail line metadata); keep unmatched services scheduled. Respect explicit cancellation, midnight dates, past-but-delayed departures and predicted departure order.
 - Bound, validate and coalesce live requests and retain scheduled fallback; clear live memory on personal-data deletion. Refresh the offline application shell to 18 without changing GTFS data.

@@ -1,0 +1,10 @@
+{
+  "main_module": "worker.js",
+  "compatibility_date": "2026-12-31",
+  "compatibility_flags": [],
+  "bindings": [
+    {"name": "MOBILITEIT_API_KEY", "type": "inherit", "version_id": "latest"},
+    {"name": "CLIENT_RATE_LIMIT", "type": "ratelimit", "namespace_id": "270102301", "simple": {"limit": 30, "period": 60}},
+    {"name": "UPSTREAM_RATE_LIMIT", "type": "ratelimit", "namespace_id": "270102302", "simple": {"limit": 120, "period": 60}}
+  ]
+}

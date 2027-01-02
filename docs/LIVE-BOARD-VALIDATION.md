@@ -16,7 +16,9 @@ Reviewed the deployed Worker configuration and application at `d70c5534c84130b60
 
 Real production endpoint smoke test: on 2 January 2027, an ordinary request for Luxembourg, Gare Centrale with the deployed site's allowed origin returned HTTP 200 and 19 departure records. The returned train names included `RE 6814` for Pétange, Gare, with `ProductAtStop.line = RE` and explicit real-time date and time. Only public transport fields were inspected. No genuine cancellation was observed; cancellation, ambiguous matching, midnight, failure, and early/late behavior are exercised with deterministic fixtures. This is not a comprehensive timetable or live-accuracy comparison. Real-time results can be incomplete or unmatched (e.g. differing destination strings, API-only services or past delays beyond two hours); unmatched scheduled results are retained. The public GTFS data and its SHA-256 integrity manifest are unchanged.
 
-## Deployed Cloudflare Worker: read-only audit
+## Deployed Cloudflare Worker: read-only audit (historical snapshot)
+
+The table below records the original audited deployment, before the quota-protection release. See [Worker quota policy](../worker/README.md) for the later implementation and verification.
 
 | Control | Observed state | Follow-up |
 | --- | --- | --- |

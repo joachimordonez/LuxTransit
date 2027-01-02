@@ -1,6 +1,6 @@
-import {t,fmtDate,fmtTime,count as plural} from './i18n.js?v=18';
-import {fetchJSON,sharedRoutingData} from './security.js?v=18';
-import {DAY,shiftDate,mode} from './timetable.js?v=18';
+import {t,fmtDate,fmtTime,count as plural} from './i18n.js?v=19';
+import {fetchJSON,sharedRoutingData} from './security.js?v=19';
+import {DAY,shiftDate,mode} from './timetable.js?v=19';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const kindName={bus:t('Bus'),tram:t('Tram'),train:t('Train'),other:t('Transport')};

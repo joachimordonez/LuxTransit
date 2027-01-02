@@ -77,3 +77,15 @@ test('cache coalesces requests, expires success and failure, bounds entries and 
  const pending=blocked.get(stop);await pending.promise;assert.equal(pending.status,'error');
  const pending2=blocked.get(second);blocked.clear();await pending2.promise;assert.equal(blocked.isCurrent(second,pending2),false);assert.equal(pending2.status,'error');
 });
+test('HTTP 429 suspends new requests across stops and manual refresh for Retry-After, while retaining scheduled fallback',async()=>{
+ const stop=['000200405060'],second=['000200405059'];
+ let time=0,calls=0;
+ const cache=createLiveCache({now:()=>time,fetchImpl:async()=>{
+  calls++;
+  return calls===1?new Response('{}',{status:429,headers:{'Retry-After':'60'}}):response({Departure:[]});
+ }});
+ const first=cache.get(stop);await first.promise;assert.equal(first.status,'error');assert.equal(calls,1);
+ time=16000;cache.invalidate(stop);assert.equal(cache.get(stop),null);assert.equal(cache.get(second),null);
+ cache.clear();time=59999;assert.equal(cache.get(second),null);assert.equal(calls,1);
+ time=60000;const next=cache.get(second);await next.promise;assert.equal(next.status,'ready');assert.equal(calls,2);
+});

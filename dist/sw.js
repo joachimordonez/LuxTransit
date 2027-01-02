@@ -1,7 +1,7 @@
-import {DATA_RELEASE,DATA_ASSETS} from './data-manifest.js?v=18';
-import {dataURL,verifiedBytes} from './security.js?v=18';
-const VERSION='luxtransit-v18-'+DATA_RELEASE;
-const SHELL=['./','./index.html','./theme.js?v=18','./i18n.js?v=18','./locales/en.js?v=18','./locales/lb.js?v=18','./locales/fr.js?v=18','./locales/de.js?v=18','./style.css?v=18','./app.js?v=18','./live-departures.js?v=18','./timetable.js?v=18','./planner.js?v=18','./planner.css?v=18','./lines.css?v=18','./lines.js?v=18','./trip-details.js?v=18','./trip-details.css?v=18','./comfort.css?v=18','./routing.js?v=18','./routing-worker.js?v=18','./security.js?v=18','./privacy.js?v=18','./data-manifest.js?v=18','./manifest.webmanifest','./manifest-lb.webmanifest','./manifest-fr.webmanifest','./manifest-de.webmanifest','./icon.png','./icon-512.png'];
+import {DATA_RELEASE,DATA_ASSETS} from './data-manifest.js?v=19';
+import {dataURL,verifiedBytes} from './security.js?v=19';
+const VERSION='luxtransit-v19-'+DATA_RELEASE;
+const SHELL=['./','./index.html','./theme.js?v=19','./i18n.js?v=19','./locales/en.js?v=19','./locales/lb.js?v=19','./locales/fr.js?v=19','./locales/de.js?v=19','./style.css?v=19','./app.js?v=19','./live-departures.js?v=19','./timetable.js?v=19','./planner.js?v=19','./planner.css?v=19','./lines.css?v=19','./lines.js?v=19','./trip-details.js?v=19','./trip-details.css?v=19','./comfort.css?v=19','./routing.js?v=19','./routing-worker.js?v=19','./security.js?v=19','./privacy.js?v=19','./data-manifest.js?v=19','./manifest.webmanifest','./manifest-lb.webmanifest','./manifest-fr.webmanifest','./manifest-de.webmanifest','./icon.png','./icon-512.png'];
 const scope=self.registration.scope, shellURLs=new Set(SHELL.map(p=>new URL(p,scope).href));
 const pending=new Map();
 const assetURLs=new Map(Object.keys(DATA_ASSETS).map(p=>[dataURL(p,scope),p]));

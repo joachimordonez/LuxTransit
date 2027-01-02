@@ -1,4 +1,4 @@
-import {DAY,daysBetween,shiftDate,fold} from './timetable.js?v=18';
+import {DAY,daysBetween,shiftDate,fold} from './timetable.js?v=19';
 
 export const LIVE_API='https://luxtransit-api.joachimordonez.workers.dev';
 export const LIVE_LOOKBACK=2*3600;
@@ -49,21 +49,27 @@ async function boundedJSON(response){
   return JSON.parse(body+decoder.decode());
  }catch(e){try{await reader.cancel();}catch{}throw e;}finally{reader.releaseLock();}
 }
+class LiveQuotaError extends Error{
+ constructor(retryAfter){super('Live request limit reached');const value=/^\d+$/.test(retryAfter??'')?Number(retryAfter):60;this.retryAfter=Math.min(86400,Math.max(1,value||60));}
+}
 export async function fetchLiveDepartures(stopId,{fetchImpl=globalThis.fetch,signal}={}){
  if(!/^\d{9}$/.test(stopId))throw Error('Invalid stop ID');
  const url=new URL('/api/departures',LIVE_API);url.searchParams.set('stopId',stopId);
  const response=await fetchImpl(url,{headers:{Accept:'application/json'},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal});
+ if(response.status===429)throw new LiveQuotaError(response.headers.get('Retry-After'));
  return normalizeLivePayload(await boundedJSON(response));
 }
 // Bounded, memory-only cache: no live data in localStorage or the service worker.
 export function createLiveCache({fetchImpl=globalThis.fetch,now=Date.now,limit=32,timeout=8000}={}){
- const entries=new Map();
+ const entries=new Map();let retryAt=0;
  function invalidate(stop){const id=liveStopId(stop),record=entries.get(id);if(record?.status!=='loading')entries.delete(id);}
  function clear(){for(const record of entries.values())record.controller.abort();entries.clear();}
  function get(stop){
   const id=liveStopId(stop);if(!id)return null;
   let record=entries.get(id);
   if(record&&(record.status==='loading'||now()<record.expiresAt)){entries.delete(id);entries.set(id,record);return record;}
+  // One shared cooldown applies across stop changes, even manual Refresh.
+  if(now()<retryAt)return null;
   // Evict the oldest completed record first; do not generate duplicate in-flight work.
   if(entries.has(id))entries.delete(id);
   if(entries.size>=limit){
@@ -80,7 +86,10 @@ export function createLiveCache({fetchImpl=globalThis.fetch,now=Date.now,limit=3
     const items=await fetchLiveDepartures(id,{fetchImpl,signal:controller.signal});
     if(controller.signal.aborted)throw Error('Aborted');
     record.departures=items;record.checkedAt=now();record.status='ready';record.expiresAt=now()+30000;
-   }catch{record.status='error';record.departures=[];record.expiresAt=now()+15000;}
+   }catch(error){
+    if(error instanceof LiveQuotaError)retryAt=Math.max(retryAt,now()+error.retryAfter*1000);
+    record.status='error';record.departures=[];record.expiresAt=now()+15000;
+   }
    finally{clearTimeout(timer);}
    return record;
   })();
