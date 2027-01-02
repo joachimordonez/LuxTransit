@@ -333,5 +333,22 @@ export default {
   "Check up to four boarding stops for delays and cancellations. Arrival and transfer times remain scheduled.": "Vérifiez les retards et les annulations à quatre arrêts d’embarquement au maximum. Les heures d’arrivée et de correspondance restent théoriques.",
   "Checking live departures…": "Vérification des départs en temps réel…",
   "Live departure updates found at {time} on {date}. Arrivals and transfers remain scheduled.": "Départs en temps réel vérifiés à {time} le {date}. Les arrivées et les correspondances restent théoriques.",
-  "No matching live updates available. Showing scheduled times.": "Aucune mise à jour en temps réel correspondante. Affichage des horaires théoriques."
+  "No matching live updates available. Showing scheduled times.": "Aucune mise à jour en temps réel correspondante. Affichage des horaires théoriques.",
+  "Night buses": "Bus de nuit",
+  "Late hours (22:00–06:00)": "Horaires de nuit (22:00–06:00)",
+  "Delayed or cancelled only": "Retards ou annulations uniquement",
+  "Live delays and cancellations are available in Now mode.": "Les retards et les annulations sont disponibles en mode Maintenant.",
+  "App version": "Version de l’application",
+  "Live updates: {matched} matched · {delayed} delayed · {cancelled} cancelled": "Temps réel : {matched} départs associés · {delayed} en retard · {cancelled} annulés",
+  "No matching live predictions for these stops or filters. Scheduled does not mean on time.": "Aucune prévision en temps réel correspondante pour ces arrêts ou filtres. Un horaire théorique ne garantit pas la ponctualité.",
+  "Live service unavailable. Scheduled does not mean on time.": "Service en temps réel indisponible. Un horaire théorique ne garantit pas la ponctualité.",
+  "No confirmed delays or cancellations in the matched departures. Other services may be affected.": "Aucun retard ni annulation confirmé pour les départs associés. D’autres services peuvent être concernés.",
+  "No verified delayed departures can be shown.": "Aucun départ en retard vérifié ne peut être affiché.",
+  "On time": "À l’heure",
+  "Showing {count} departure": "{count} départ affiché",
+  "Showing {count} departures": "{count} départs affichés",
+  "Tap to check live delay and cancellation information.": "Appuyez pour vérifier les retards et les annulations en temps réel.",
+  "Live checks are available from 15 minutes before now to two hours ahead. These journeys are scheduled only.": "La vérification en temps réel couvre les départs prévus entre il y a 15 minutes et dans deux heures. Ces trajets sont uniquement théoriques.",
+  "For current delays and cancellations, open the stop departure board in Now mode.": "Pour les retards et les annulations actuels, ouvrez le tableau des départs de l’arrêt en mode Maintenant.",
+  "Timetable + live": "Horaires + temps réel"
 };

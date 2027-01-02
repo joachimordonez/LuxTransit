@@ -26,7 +26,7 @@ An independent, open-source public transport planner for buses, trains and trams
 | Feature | Description |
 | --- | --- |
 | Journey planner | Compare scheduled connections, including dedicated school transport, with optional live departure checks and a late-hours filter (22:00–06:00, all boardings). |
-| Departure boards | Find nearby stops, filter by transport type or line, and see live delay or cancellation updates when available. |
+| Departure boards | Find nearby stops; filter by transport type, line, late hours (22:00–06:00) or confirmed delayed/cancelled departures in Now mode. Unmatched predictions stay scheduled. |
 | Line directory | Explore bus, rail, tram, school and night services, with a rolling 24-hour view or a selected date. |
 | Full trip details | View the scheduled stop-by-stop timeline and route geometry where available. |
 | Personalize | Save stops, lines and frequent journeys locally; rename, reorder and launch journeys with one tap; choose light, dark, device-matching or OG Fuchsia appearance. |

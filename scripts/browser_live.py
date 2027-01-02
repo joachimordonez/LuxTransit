@@ -67,6 +67,11 @@ def run():
             expect(rows.filter(has_text='Longwy, Gare').first).to_contain_text('Cancelled')
             page.locator('#board-delayed-only').uncheck()
             expect(rows.first).to_contain_text('Trier, Hafenstrasse')
+            page.locator('[data-kind=late]').click()
+            expect(rows.first.locator('.deptime strong')).to_have_text(re.compile(r'^(22|23|0[0-5]):[0-5]\d$'),timeout=20000)
+            expect(page.locator('[data-kind=late]')).to_contain_text('22:00–06:00')
+            page.locator('[data-kind=all]').click()
+            expect(rows.first).to_contain_text('Trier, Hafenstrasse')
             layout(page,'en/live/320')
             assert len(requests)==1
             mode='scheduled'

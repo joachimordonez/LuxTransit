@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-02 — Make night transport and live delays visible
+- Clarify late-hours (22:00–06:00) and dedicated night-bus controls on the planner, departure boards and line search.
+- Add an independent delayed/cancelled-only board filter, verified prediction counts, on-time labels, prominent delays and honest empty/unavailable states. Scheduled-only and early services never appear in the affected-only list.
+- Keep the journey live-check control visible for results outside the near-now window, with a clear reason it is disabled. Link line timetable users to the current departure board for delays. Show app shell version 21 in settings.
+- Preserve the existing proxy, quotas, privacy and verified GTFS data; complete four-language catalogs and regression coverage.
+
 ## 2027-01-02 — Restore live departure access
 - Permit the documented local development server at localhost, 127.0.0.1 and IPv6 loopback on port 8080, using exact CORS origins. Preserve strict validation, rate limits, shared cache and secret inheritance.
 - Diagnosed published frontend still serving shell 16; the verified shell 20 includes live departure boards and manual journey checks.

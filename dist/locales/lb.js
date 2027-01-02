@@ -333,5 +333,22 @@ export default {
   "Check up to four boarding stops for delays and cancellations. Arrival and transfer times remain scheduled.": "Verspéidungen an Annulatioune fir bis zu véier Arrête kontrolléieren, wou een eraklëmmt. D’Arrivéeën an d’Ëmsteigzäite bleiwen no Plang.",
   "Checking live departures…": "Departen an Echtzäit gi kontrolléiert…",
   "Live departure updates found at {time} on {date}. Arrivals and transfers remain scheduled.": "Echtzäitinformatiounen um {time} Auer den {date} fonnt. D’Arrivéeën an d’Ëmsteigzäite bleiwen no Plang.",
-  "No matching live updates available. Showing scheduled times.": "Keng passend Echtzäitinformatioune fonnt. Déi geplangten Zäite gi gewisen."
+  "No matching live updates available. Showing scheduled times.": "Keng passend Echtzäitinformatioune fonnt. Déi geplangten Zäite gi gewisen.",
+  "Night buses": "Nuetsbussen",
+  "Late hours (22:00–06:00)": "Nuetsstonnen (22:00–06:00)",
+  "Delayed or cancelled only": "Nëmme Verspéidungen oder Annulatiounen",
+  "Live delays and cancellations are available in Now mode.": "Verspéidungen an Annulatioune sinn am Modus „Elo“ an Echtzäit disponibel.",
+  "App version": "App-Versioun",
+  "Live updates: {matched} matched · {delayed} delayed · {cancelled} cancelled": "Echtzäit: {matched} fonnt · {delayed} verspiet · {cancelled} annuléiert",
+  "No matching live predictions for these stops or filters. Scheduled does not mean on time.": "Keng passend Echtzäitinformatioune fir dës Arrêten oder Filtere fonnt. Geplangten Zäite garantéiere keng Pünktlechkeet.",
+  "Live service unavailable. Scheduled does not mean on time.": "Echtzäit net disponibel. Geplangten Zäite garantéiere keng Pünktlechkeet.",
+  "No confirmed delays or cancellations in the matched departures. Other services may be affected.": "Keng bestätegt Verspéidungen oder Annulatioune bei de passenden Departen. Aner Trajete kënne betraff sinn.",
+  "No verified delayed departures can be shown.": "Et ka kee bestätegte verspéiden Depart gewise ginn.",
+  "On time": "Pünktlech",
+  "Showing {count} departure": "{count} Depart gewisen",
+  "Showing {count} departures": "{count} Departe gewisen",
+  "Tap to check live delay and cancellation information.": "Hei tippen, fir Verspéidungen an Annulatiounen an Echtzäit ze kontrolléieren.",
+  "Live checks are available from 15 minutes before now to two hours ahead. These journeys are scheduled only.": "Echtzäitkontrolle si fir Departe vu viru 15 Minutte bis an zwou Stonne méiglech. Dës Trajete weisen nëmme geplangten Zäiten.",
+  "For current delays and cancellations, open the stop departure board in Now mode.": "Fir aktuell Verspéidungen an Annulatiounen d’Departstabell vum Arrêt am Modus „Elo“ opmaachen.",
+  "Timetable + live": "Fuerplang + Echtzäit"
 };

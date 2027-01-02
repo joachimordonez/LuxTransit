@@ -1,6 +1,6 @@
 {
   "en": {
-    "unique_words": 468,
+    "unique_words": 484,
     "unmatched": {
       "LuxTransit": [
         "LuxTransit — journey planner",
@@ -43,7 +43,7 @@
     }
   },
   "lb": {
-    "unique_words": 543,
+    "unique_words": 574,
     "unmatched": {
       "LuxTransit": [
         "LuxTransit — journey planner",
@@ -176,7 +176,8 @@
       ],
       "Echtzäitinformatioune": [
         "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown.",
-        "No matching live updates available. Showing scheduled times."
+        "No matching live updates available. Showing scheduled times.",
+        "No matching live predictions for these stops or filters. Scheduled does not mean on time."
       ],
       "d'Ëmsteigzäiten": [
         "LuxTransit uses the official Luxembourg GTFS timetable. Departure boards and manual journey checks can show live delays and cancellations from Mobilitéit. Arrivals, transfers and line timetables remain scheduled. Vehicle positions are not shown."
@@ -207,11 +208,23 @@
       "d'Ëmsteigzäite": [
         "Check up to four boarding stops for delays and cancellations. Arrival and transfer times remain scheduled.",
         "Live departure updates found at {time} on {date}. Arrivals and transfers remain scheduled."
+      ],
+      "Nuetsstonnen": [
+        "Late hours (22:00–06:00)"
+      ],
+      "verspiet": [
+        "Live updates: {matched} matched · {delayed} delayed · {cancelled} cancelled"
+      ],
+      "Echtzäitkontrolle": [
+        "Live checks are available from 15 minutes before now to two hours ahead. These journeys are scheduled only."
+      ],
+      "d'Departstabell": [
+        "For current delays and cancellations, open the stop departure board in Now mode."
       ]
     }
   },
   "fr": {
-    "unique_words": 531,
+    "unique_words": 554,
     "unmatched": {
       "LuxTransit": [
         "LuxTransit — journey planner",
@@ -256,7 +269,7 @@
     }
   },
   "de": {
-    "unique_words": 501,
+    "unique_words": 520,
     "unmatched": {
       "LuxTransit": [
         "LuxTransit — journey planner",

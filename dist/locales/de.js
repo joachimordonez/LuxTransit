@@ -333,5 +333,22 @@ export default {
   "Check up to four boarding stops for delays and cancellations. Arrival and transfer times remain scheduled.": "Verspätungen und Ausfälle an bis zu vier Einstiegshaltestellen prüfen. Ankunfts- und Umstiegszeiten bleiben planmäßig.",
   "Checking live departures…": "Echtzeit-Abfahrten werden geprüft…",
   "Live departure updates found at {time} on {date}. Arrivals and transfers remain scheduled.": "Echtzeit-Abfahrten um {time} am {date} geprüft. Ankünfte und Umstiege bleiben planmäßig.",
-  "No matching live updates available. Showing scheduled times.": "Keine passenden Echtzeitinformationen verfügbar. Planmäßige Zeiten werden angezeigt."
+  "No matching live updates available. Showing scheduled times.": "Keine passenden Echtzeitinformationen verfügbar. Planmäßige Zeiten werden angezeigt.",
+  "Night buses": "Nachtbusse",
+  "Late hours (22:00–06:00)": "Nachtzeiten (22:00–06:00)",
+  "Delayed or cancelled only": "Nur Verspätungen oder Ausfälle",
+  "Live delays and cancellations are available in Now mode.": "Verspätungen und Ausfälle in Echtzeit sind im Modus „Jetzt“ verfügbar.",
+  "App version": "App-Version",
+  "Live updates: {matched} matched · {delayed} delayed · {cancelled} cancelled": "Echtzeit: {matched} zugeordnet · {delayed} verspätet · {cancelled} ausgefallen",
+  "No matching live predictions for these stops or filters. Scheduled does not mean on time.": "Keine passenden Echtzeitinformationen für diese Haltestellen oder Filter. Planmäßige Zeiten garantieren keine Pünktlichkeit.",
+  "Live service unavailable. Scheduled does not mean on time.": "Echtzeitdienst nicht verfügbar. Planmäßige Zeiten garantieren keine Pünktlichkeit.",
+  "No confirmed delays or cancellations in the matched departures. Other services may be affected.": "Keine bestätigten Verspätungen oder Ausfälle bei den zugeordneten Abfahrten. Andere Fahrten können betroffen sein.",
+  "No verified delayed departures can be shown.": "Keine bestätigten verspäteten Abfahrten können angezeigt werden.",
+  "On time": "Pünktlich",
+  "Showing {count} departure": "{count} Abfahrt angezeigt",
+  "Showing {count} departures": "{count} Abfahrten angezeigt",
+  "Tap to check live delay and cancellation information.": "Antippen, um Verspätungen und Ausfälle in Echtzeit zu prüfen.",
+  "Live checks are available from 15 minutes before now to two hours ahead. These journeys are scheduled only.": "Echtzeitabfragen umfassen Abfahrten von vor 15 Minuten bis in zwei Stunden. Diese Fahrten zeigen nur planmäßige Zeiten.",
+  "For current delays and cancellations, open the stop departure board in Now mode.": "Für aktuelle Verspätungen und Ausfälle die Abfahrtstafel der Haltestelle im Modus „Jetzt“ öffnen.",
+  "Timetable + live": "Fahrplan + Echtzeit"
 };
