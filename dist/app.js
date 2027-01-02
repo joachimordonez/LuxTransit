@@ -87,17 +87,18 @@ async function renderDepartures(){
   const dateOffset=Math.floor(x.absolute/DAY),time=fmtTime(x.absolute),delta=Math.ceil((x.absolute-ref.seconds)/60);const timeBox=node('div','deptime');
   const actual=x.live&&!x.live.cancelled?x.live.actualAbsolute:null;
   const actualDay=actual===null?dateOffset:Math.floor(actual/DAY);
-  const actualTime=actual===null?time:fmtTime(actual)+(actualDay!==dateOffset?' · '+fmtDate(shiftDate(ref.date,actualDay)):'');
+  const scheduledTime=time+(dateOffset!==0?' · '+fmtDate(shiftDate(ref.date,dateOffset)):'');
+  const actualTime=actual===null?scheduledTime:fmtTime(actual)+(actualDay!==0||actualDay!==dateOffset?' · '+fmtDate(shiftDate(ref.date,actualDay)):'');
   if(x.live?.cancelled){
    timeBox.append(node('strong','live-cancelled',t('Cancelled')));
-   timeBox.append(node('small','',t('Scheduled {time}',{time})));
+   timeBox.append(node('small','',t('Scheduled {time}',{time:scheduledTime})));
   }else if(x.live&&x.live.delayMinutes!==0){
    const delayKey=x.live.delayMinutes>0?'{minutes} min late':'{minutes} min early';
    timeBox.append(node('strong','live-time',actualTime));
-   timeBox.append(node('small','live-note',t('Scheduled {time}',{time})+' · '+t(delayKey,{minutes:fmtNumber(Math.abs(x.live.delayMinutes))})));
+   timeBox.append(node('small','live-note',t('Scheduled {time}',{time:scheduledTime})+' · '+t(delayKey,{minutes:fmtNumber(Math.abs(x.live.delayMinutes))})));
   }else if(state.planning){timeBox.append(node('strong','',time));timeBox.append(node('small','',fmtDate(shiftDate(ref.date,dateOffset))));}
   else{const label=dateOffset===0&&delta<60?delta<=0?t('Due'):t('{minutes} min',{minutes:fmtNumber(delta)}):time;timeBox.append(node('strong','',label));timeBox.append(node('small','',x.live?t('Live · {time}',{time:actualTime}):dateOffset?`${relativeDay(dateOffset)} · ${time}`:label===time?t('Scheduled'):time));}
-  row.setAttribute('aria-label',t('{line} to {destination}, {time}, board at {stop}. View full route',{line:x.line,destination:x.head,time:x.live?.cancelled?t('Cancelled, scheduled {time}',{time}):actual!==null?t('Live · {time}',{time:actualTime})+(x.live.delayMinutes?' · '+t('Scheduled {time}',{time}):''):time,stop:x.stop[1]}));
+  row.setAttribute('aria-label',t('{line} to {destination}, {time}, board at {stop}. View full route',{line:x.line,destination:x.head,time:x.live?.cancelled?t('Cancelled, scheduled {time}',{time:scheduledTime}):actual!==null?t('Live · {time}',{time:actualTime})+(x.live.delayMinutes?' · '+t('Scheduled {time}',{time:scheduledTime}):''):time,stop:x.stop[1]}));
   row.append(pill,dest,timeBox);row.addEventListener('click',()=>tripViewer.open({...x,baseDate:ref.date,stopIndex:state.stops.indexOf(x.stop)}));els.list.append(row);
  }
  els.more.hidden=departures.length<=state.visible;els.status.textContent=nearby?plural(Math.min(state.visible,departures.length),'Showing {count} scheduled departure from nearby stops','Showing {count} scheduled departures from nearby stops'):plural(Math.min(state.visible,departures.length),'Showing {count} scheduled departure','Showing {count} scheduled departures');
