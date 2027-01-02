@@ -1,4 +1,4 @@
-import {DAY,daysBetween,mode} from './timetable.js?v=19';
+import {DAY,daysBetween,mode,isLateHour} from './timetable.js?v=20';
 // Build the day's active connections for the requested 24-hour window. A run is
 // keyed by trip and service day, so overnight trips from yesterday remain valid.
 export function buildConnections(graph,catalog,date,seconds,hours=24){
@@ -34,7 +34,7 @@ export function scanConnections(graph,catalog,network,opts){
   const ready=Array.from({length:graph.stopCount},()=>[]),walkOrigin=Array.from({length:graph.stopCount},()=>[]),boarded=new Map();
   const seed={arrival:seconds,rides:0,stop:from,prev:null,leg:null};
   let best=null,revision=0;
-  const needsRide=schoolOnly||trainOnly;
+  const needsRide=schoolOnly||trainOnly||opts.lateOnly;
   const considerGoal=label=>{if(label.stop===to&&(!needsRide||label.rides>0)&&better(label,best))best=label;};
   function retain(labels,label,time,key=-1){
     if(labels.some(x=>x.key===key&&x.time<=time&&x.label.rides<=label.rides))return false;
@@ -76,11 +76,12 @@ export function scanConnections(graph,catalog,network,opts){
     const [tripIndex]=network.runs[run], [pi,_pr,rid,_sid,hid]=graph.trips[tripIndex], [stops,flags]=graph.patterns[pi];
     if(!allowed(catalog,rid,opts))return;
     const source=stops[j],target=stops[j+1];let board=boarded.get(run);
-    if(flags[j]&1)for(const available of ready[source]){
+    if((flags[j]&1)&&(!opts.lateOnly||opts.reverseLate||isLateHour(dep)))for(const available of ready[source]){
       if(!boardable(available,source,rid,dep)||usedRun(available.label,run))continue;
       if(!board||board.index>j||available.label.rides<board.prev.rides){board={prev:available.label,from:source,departure:dep,index:j};boarded.set(run,board);}
     }
-    if(!board||board.index>j||!(flags[j+1]&2)||visited(board.prev,target))return;
+    // In the reversed scan the original boarding is the reverse alighting.
+    if(!board||board.index>j||!(flags[j+1]&2)||visited(board.prev,target)||(opts.lateOnly&&opts.reverseLate&&!isLateHour(-arr)))return;
     const route=catalog.routes[rid],candidate={arrival:arr,rides:board.prev.rides+1,stop:target,prev:board.prev,
       leg:{kind:mode(route[1]),rid,category:catalog.routeCategories?.[rid],line:route[0],head:graph.heads[hid],agency:route[2],from:board.from,to:target,depart:board.departure,arrive:arr,stops:j+1-board.index,run,tripIndex,serviceOffset:network.runs[run][1],position:board.index,alightPos:j+1}};
     considerGoal(candidate);setReady(target,candidate,arr+(graph.minimum[target]??180));walkFrom(candidate);
@@ -107,7 +108,7 @@ function directJourneys(graph,catalog,network,opts,arriveBy=false){
  for(const [run,[tripIndex,serviceOffset]] of network.runs.entries()){
   const [pi,pr,rid,,hid,first]=graph.trips[tripIndex],route=catalog.routes[rid];if(!allowed(catalog,rid,opts))continue;
   const [seq,flags]=graph.patterns[pi],times=graph.profiles[pr],start=first+serviceOffset*DAY;
-  for(let i=0;i<seq.length-1;i++){if(seq[i]!==opts.from||!(flags[i]&1))continue;const depart=start+times[2*i+1];if(depart<lower||(arriveBy?depart>upper:depart>=upper))continue;
+  for(let i=0;i<seq.length-1;i++){if(seq[i]!==opts.from||!(flags[i]&1))continue;const depart=start+times[2*i+1];if(depart<lower||(arriveBy?depart>upper:depart>=upper)||(opts.lateOnly&&!isLateHour(depart)))continue;
    for(let j=i+1;j<seq.length;j++){if(seq[j]!==opts.to||!(flags[j]&2))continue;const arrive=start+times[2*j];if(arrive<depart||arrive>upper)continue;
     const key=JSON.stringify([rid,depart,arrive,seq.slice(i,j+1)]);if(seen.has(key))continue;seen.add(key);
     const leg={kind:mode(route[1]),rid,category:catalog.routeCategories?.[rid],line:route[0],head:graph.heads[hid],agency:route[2],from:opts.from,to:opts.to,depart,arrive,stops:j-i,run,tripIndex,serviceOffset,position:i,alightPos:j};
@@ -132,7 +133,7 @@ export function findArrivalJourneys(graph,catalog,opts){
  const connections=forward.connections.filter(c=>c[1]<=seconds).map(([dep,arr,run,j])=>{const [ti]=forward.runs[run],n=graph.patterns[graph.trips[ti][0]][0].length;return[-arr,-dep,run,n-2-j];}).sort((a,b)=>a[0]-b[0]||a[2]-b[2]||a[3]-b[3]);
  // Reverse connection scan needs the same minimum change duration at each stop.
  const network={connections,runs:forward.runs,end:-(seconds-DAY)};
- const reverseOpts={...opts,from:opts.to,to:opts.from,seconds:-seconds};
+ const reverseOpts={...opts,from:opts.to,to:opts.from,seconds:-seconds,reverseLate:true};
  const convert=(plan,label)=>{
   const legs=[...plan.legs].reverse().map(l=>{
    const v={...l,from:l.to,to:l.from,depart:-l.arrive,arrive:-l.depart};
@@ -166,7 +167,7 @@ function searchJourneys(graph,catalog,opts){
  return prune(result);
 }
 
-export {pageJourneyRequest} from './timetable.js?v=19';
+export {pageJourneyRequest} from './timetable.js?v=20';
 export function findJourneys(graph,catalog,opts){
  if(!opts.page)return searchJourneys(graph,catalog,opts);
  const {direction,boundary}=opts.page,metric=j=>opts.arriveBy?j.arrival:j.departure;

@@ -89,6 +89,44 @@ def run():
             assert len(requests)==4, 'planned board queried live API'
             assert not errors, errors
             context.close()
+            # Fresh context: journey searches are scheduled until the user opts in.
+            mode='predictions'
+            requests.clear()
+            ctx=browser.new_context(locale='en-GB',viewport={'width':320,'height':812})
+            ctx.route(API+'?*',mock)
+            planner=ctx.new_page()
+            planner.clock.install(time=datetime(2026,12,31,11,tzinfo=timezone.utc))
+            planner.goto(f'http://127.0.0.1:{server.server_port}/',wait_until='domcontentloaded')
+            expect(planner.locator('#j-find')).to_be_enabled(timeout=60000)
+            planner.locator('#j-train-mode').click()
+            for selector, name in [('#j-from','Luxembourg, Gare Centrale'),('#j-to','Pétange, Gare')]:
+                planner.locator(selector).fill(name)
+                planner.locator(selector+'-option-0').click()
+            planner.locator('#j-find').click()
+            cards=planner.locator('.j-card')
+            expect(cards.first).to_be_visible(timeout=60000)
+            expect(cards.first).to_contain_text('12:03')
+            expect(cards.first).to_contain_text('12:56')
+            assert not requests
+            planner.locator('#j-check-live').click()
+            expect(planner.locator('#j-live-status')).to_contain_text('Live departure updates found',timeout=20000)
+            expect(cards.first).to_contain_text('12:08')
+            expect(cards.first).to_contain_text('5 min late')
+            expect(cards.first).to_contain_text('12:56')
+            expect(cards.nth(1)).to_contain_text('Cancelled')
+            assert len(requests)==1
+            planner.locator('#j-check-live').click()
+            expect(planner.locator('#j-live-status')).to_contain_text('Live departure updates found',timeout=20000)
+            assert len(requests)==1, 'duplicate planner live request'
+            cards.first.locator('summary').click()
+            expect(cards.first.locator('.j-details')).to_contain_text('5 min late')
+            layout(planner,'en/journey-live/320')
+            planner.locator('#j-late').check()
+            planner.locator('#j-find').click()
+            expect(cards.first).to_be_visible(timeout=60000)
+            expect(planner.locator('#j-live-panel')).to_be_hidden()
+            assert len(requests)==1
+            ctx.close()
             # A fresh context per language proves translated dynamic labels, not just
             # catalog completeness; the existing i18n suite checks offline persistence.
             mode='predictions'

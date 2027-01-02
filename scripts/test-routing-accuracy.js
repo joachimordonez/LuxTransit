@@ -38,3 +38,24 @@ test('official transfer rules and 31 December Kleinbettingen trains persist',()=
  const from=stops.findIndex(s=>s[1]==='Luxembourg, Gare Centrale'),to=stops.findIndex(s=>s[1]==='Kleinbettingen, Gare');
  assert.deepEqual(findJourneys(g,c,{from,to,date:'2026-12-31',seconds:16200,walk:true}).map(j=>[j.departure,j.arrival]),[[16740,17880],[19500,20640],[21300,22380]]);
 });
+
+test('late-only route search applies to each boarding, including reverse scans and rides past 06:00',()=>{
+ const h=3600;
+ const [g,c]=fixture([[[0,1,2],[5*h+50*60,6*h+5*60,6*h+20*60]],[[1,3],[6*h+10*60,6*h+25*60],1],[[1,3],[5*h+30*60,5*h+45*60],1]],[[[2,60,10]],[],[],[]]);
+ c.routes[0][1]=2;
+ for(const arriveBy of [false,true]){
+  const o={from:0,to:2,date,seconds:arriveBy?7*h:5*h,arriveBy,lateOnly:true,walk:true};
+  const journeys=findJourneys(g,c,o);assert.ok(journeys.length);assert.ok(journeys.every(j=>j.rides===1&&j.departure===5*h+50*60&&j.arrival===6*h+20*60));
+  assert.equal(findJourneys(g,c,{...o,to:3,walk:false}).length,0);
+ }
+});
+test('actual late trains from Luxembourg to Kleinbettingen and school E22 obey timetable',()=>{
+ const read=n=>JSON.parse(fs.readFileSync(new URL('../dist/data/'+n+'.json',import.meta.url))),g=read('routing'),c=read('catalog'),stops=read('stops');
+ const station=name=>stops.findIndex(s=>s[1]===name);
+ const from=station('Luxembourg, Gare Centrale'),to=station('Kleinbettingen, Gare');
+ const trains=findJourneys(g,c,{from,to,date:'2027-01-02',seconds:22*3600,lateOnly:true,trainOnly:true,walk:false});
+ assert.ok(trains.length);assert.ok(trains.every(j=>j.legs.every(l=>l.kind==='train'&&(l.depart%86400>=79200||l.depart%86400<21600))));
+ const school={from:station('Nospelt, Beim Gliesener'),to:station('Limpertsberg, Theater (Bus)'),seconds:6*3600+7*60,schoolOnly:true,walk:false};
+ const schoolDay=findJourneys(g,c,{...school,date:'2027-01-08'});assert.ok(schoolDay.some(j=>j.legs.some(l=>l.line==='E22')));
+ assert.equal(findJourneys(g,c,{...school,date:'2026-12-30'}).length,0);
+});

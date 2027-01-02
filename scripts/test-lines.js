@@ -26,3 +26,13 @@ test('actual 824 late search includes tomorrow departures and opens their exact 
  assert.ok(result.some(x=>x.time>=86400));assert.ok(result.every(x=>x.time>=22*3600&&x.time<46*3600));
  for(const row of result)for(const [ti,pos] of row.refs){const [p,pr,r,sid,hid,first]=graph.trips[ti];assert.equal(r,route.rid);assert.equal(graph.patterns[p][0][pos],si);assert.equal(first+graph.profiles[pr][2*pos+1]+row.serviceOffset*86400,row.time);assert.equal(cat.services[sid][daysBetween('2026-12-30',cat.first)+row.serviceOffset],'1');}
 });
+test('late-hours rail and tram entries use actual pickup times in the selected window',()=>{
+ const station=stops.find(s=>s[1]==='Luxembourg, Gare Centrale'),board=read('board-'+station[4])[station[0]];
+ const late=nextDepartures(board,cat,'2027-01-02',22*3600,'late',100);
+ assert.ok(late.some(x=>x.kind==='train'));assert.ok(late.every(x=>x.absolute%86400>=79200||x.absolute%86400<21600));
+ const filtered=filterLines(lines,stops,'','late');assert.ok(filtered.some(e=>e.category==='train'));assert.ok(filtered.some(e=>e.category==='tram'));
+ const g={maxSeconds:90000,patterns:[[[0,1],[3,3]]],profiles:[[0,0,600,600]],heads:['Destination'],trips:[[0,0,0,0,0,22*3600],[0,0,1,0,0,12*3600],[0,0,2,1,0,22*3600]]};
+ const c={first:'2026-12-30',last:'2026-12-31',services:['10','01']},s=[['A','Origin'],['B','Destination']];
+ assert.deepEqual([...availableLineRoutes(g,c,s,'2026-12-30',null,'Origin',86400,true)],[0]);
+ assert.deepEqual([...availableLineRoutes(g,c,s,'2026-12-30',null,'Destination',86400,true)],[]);
+});

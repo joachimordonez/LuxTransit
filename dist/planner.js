@@ -1,6 +1,7 @@
-import {t,fmtNumber,fmtDate,fmtTime,count as plural} from './i18n.js?v=19';
-import {rememberJourney,restoreJourney,savedJourneys,updateSavedJourneys,MAX_SAVED_JOURNEYS} from './privacy.js?v=19';
-import {pageJourneyRequest,searchStops,fold,luxClock,formatTime,shiftDate,DAY,distance} from './timetable.js?v=19';
+import {t,fmtNumber,fmtDate,fmtTime,count as plural} from './i18n.js?v=20';
+import {rememberJourney,restoreJourney,savedJourneys,updateSavedJourneys,MAX_SAVED_JOURNEYS} from './privacy.js?v=20';
+import {pageJourneyRequest,searchStops,fold,luxClock,formatTime,shiftDate,DAY,distance} from './timetable.js?v=20';
+import {eligibleBoardings,checkJourneyLive,legKey} from './journey-live.js?v=20';
 const $=id=>document.getElementById(id);
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const POPULAR=['Luxembourg, Gare Centrale','Luxembourg, Gare Centrale (Tram)','Luxembourg, Gare Centrale routière','Esch-sur-Alzette, Gare','Kirchberg, Luxexpo','Mersch, Gare'];
@@ -11,17 +12,30 @@ function dateText(base,t){const d=dateOf(base,t);return fmtDate(d,{day:'numeric'
 function chip(leg){return make('span',`j-chip ${['school','night'].includes(leg.category)?leg.category:leg.kind}`,leg.kind==='walk'?t('Walk'):leg.line||typeName[leg.kind]||t('Transit'));}
 function timeBlock(base,t){const wrap=make('div','j-time-block');wrap.append(make('strong','',fmtTime(t)),make('small','',dateText(base,t)));return wrap;}
 function legTime(base,t){const div=make('div','j-leg-time',fmtTime(t));if(Math.floor(t/DAY)!==0)div.append(make('small','',dateText(base,t)));return div;}
-function makeCard(plan,stops,date,open,openTrip){const card=make('details','j-card');card.open=open;const sum=make('summary','j-summary');
+function liveLabel(live,date,leg){
+ if(live.cancelled)return t('Cancelled, scheduled {time}',{time:fmtTime(leg.depart)});
+ const time=fmtTime(live.actualAbsolute)+(Math.floor(live.actualAbsolute/DAY)!==Math.floor(leg.depart/DAY)?' · '+dateText(date,live.actualAbsolute):'');
+ return t('Live · {time}',{time})+(live.delayMinutes?' · '+t(live.delayMinutes>0?'{minutes} min late':'{minutes} min early',{minutes:fmtNumber(Math.abs(live.delayMinutes))}):'');
+}
+function makeCard(plan,stops,date,open,openTrip,updates=new Map()){const card=make('details','j-card');card.open=open;const sum=make('summary','j-summary');
  const times=make('div','j-brief');const left=make('span'),right=make('span');left.append(make('strong','',fmtTime(plan.departure)),make('small','',dateText(date,plan.departure)));right.append(make('strong','',fmtTime(plan.arrival)),make('small','',dateText(date,plan.arrival)));times.append(left,make('span','journey-duration',duration(plan.duration)),right);
  const strip=make('div','journey-strip');let cursor=plan.departure;
  const segment=(kind,seconds,label)=>{const seg=make('span','journey-segment '+kind);seg.style.flexGrow=String(Math.max(1,seconds));if(kind!=='wait')seg.style.minWidth=kind==='walk'?'32px':'34px';const bar=make('i','segment-bar');seg.append(bar,make('span','segment-code',label));strip.append(seg);};
  for(const leg of plan.legs){if(leg.depart>cursor)segment('wait',leg.depart-cursor,'');segment(['school','night'].includes(leg.category)?leg.category:leg.kind,leg.arrive-leg.depart,leg.kind==='walk'?t('Walk'):leg.line||typeName[leg.kind]);cursor=leg.arrive;}
  const footer=make('div','j-summary-footer');footer.append(make('span','j-badge',t(plan.label)),make('span','',plan.rides===0?t('Walk only'):plan.transfers===0?t('Direct'):plural(plan.transfers,'{count} change','{count} changes')),make('span','j-chevron',t('Details ⌄')));
- sum.append(times,strip,footer);card.append(sum);
- const content=make('div','j-details');let previous=null;for(const leg of plan.legs){if(previous&&leg.depart-previous.arrive>=60){content.append(make('div','j-transfer',t('Wait {duration} at {stop}',{duration:duration(leg.depart-previous.arrive),stop:stops[leg.from][1]})));}const item=make('div','j-leg');const time=make('div','j-leg-time-column');time.append(legTime(date,leg.depart),legTime(date,leg.arrive));const line=make('div',`j-line-track ${leg.kind}`);line.append(make('i'),make('i'));const info=make('div','j-leg-info');info.append(make('strong','',stops[leg.from][1]));const meta=make('div','j-leg-meta');meta.append(chip(leg),make('span','',leg.kind==='walk'?t('Estimated {duration} · {distance} m straight-line',{duration:duration(leg.arrive-leg.depart),distance:fmtNumber(leg.meters)}):t('{kind} towards {destination} · {stops}',{kind:leg.category==='school'?t('School bus'):leg.category==='night'?t('Night bus'):leg.category==='unclassified'?t('Unclassified bus'):typeName[leg.kind]??t('Transport'),destination:leg.head,stops:plural(leg.stops,'{count} stop','{count} stops')})));info.append(meta,make('strong','',stops[leg.to][1]));if(leg.kind!=='walk'&&Number.isInteger(leg.tripIndex)){const b=make('button','secondary trip-button',t('View full route'));b.type='button';b.addEventListener('click',()=>openTrip({line:leg.line,refs:[[leg.tripIndex,leg.position]],baseDate:date,serviceOffset:leg.serviceOffset,alightPos:leg.alightPos}));info.append(b);}item.append(time,line,info);content.append(item);previous=leg;}
+ sum.append(times,strip,footer);
+ const liveRows=plan.legs.filter(l=>updates.has(legKey(l)));
+ for(const leg of liveRows){
+  const live=updates.get(legKey(leg));
+  sum.append(make('div','j-live-summary '+(live.cancelled?'j-live-cancelled':''),leg.line+' · '+stops[leg.from][1]+' · '+liveLabel(live,date,leg)));
+ }
+ card.append(sum);
+ const content=make('div','j-details');let previous=null;for(const leg of plan.legs){if(previous&&leg.depart-previous.arrive>=60){content.append(make('div','j-transfer',t('Wait {duration} at {stop}',{duration:duration(leg.depart-previous.arrive),stop:stops[leg.from][1]})));}const item=make('div','j-leg');const time=make('div','j-leg-time-column');time.append(legTime(date,leg.depart),legTime(date,leg.arrive));const line=make('div',`j-line-track ${leg.kind}`);line.append(make('i'),make('i'));const info=make('div','j-leg-info');info.append(make('strong','',stops[leg.from][1]));const meta=make('div','j-leg-meta');meta.append(chip(leg),make('span','',leg.kind==='walk'?t('Estimated {duration} · {distance} m straight-line',{duration:duration(leg.arrive-leg.depart),distance:fmtNumber(leg.meters)}):t('{kind} towards {destination} · {stops}',{kind:leg.category==='school'?t('School bus'):leg.category==='night'?t('Night bus'):leg.category==='unclassified'?t('Unclassified bus'):typeName[leg.kind]??t('Transport'),destination:leg.head,stops:plural(leg.stops,'{count} stop','{count} stops')})));info.append(meta);const live=updates.get(legKey(leg));if(live)info.append(make('p','j-live-summary '+(live.cancelled?'j-live-cancelled':''),liveLabel(live,date,leg)));info.append(make('strong','',stops[leg.to][1]));if(leg.kind!=='walk'&&Number.isInteger(leg.tripIndex)){const b=make('button','secondary trip-button',t('View full route'));b.type='button';b.addEventListener('click',()=>openTrip({line:leg.line,refs:[[leg.tripIndex,leg.position]],baseDate:date,serviceOffset:leg.serviceOffset,alightPos:leg.alightPos}));info.append(b);}item.append(time,line,info);content.append(item);previous=leg;}
  card.append(content);return card;}
-export function initPlanner(stops,catalog,getFavorites,openTrip){
+export function initPlanner(stops,catalog,getFavorites,openTrip,liveServices){
  const index=new Map(stops.map((s,i)=>[s[0],i]));const railIds=new Set(catalog.railStopIds??[]),railStops=stops.filter(s=>railIds.has(s[0]));let pendingPage=null,later=false,arriveBy=false,schoolOnly=false,trainOnly=false,dialogArrival=false,travelDate=null,travelTime=null,worker=null,activeRequest=0,requestContext=null,lastJourneys=[],locationRequest=0;
+ let liveRequest=0;
+ const liveButton=$('j-check-live'),livePanel=$('j-live-panel'),liveStatus=$('j-live-status');
  const form=$('journey-form'),result=$('j-results'),find=$('j-find'),error=$('j-error');const fields={};
  function setError(text){error.textContent=text||'';error.hidden=!text;}
  function defaultOptions(){const ids=getFavorites?.()??[];const saved=stops.filter(s=>ids.includes(s[0]));const popular=POPULAR.map(name=>stops.find(s=>s[1]===name)).filter(Boolean);return [...new Map([...saved,...popular].map(s=>[s[0],s])).values()].filter(s=>!trainOnly||railIds.has(s[0])).slice(0,8);}
@@ -61,15 +75,30 @@ export function initPlanner(stops,catalog,getFavorites,openTrip){
  function resolve(f){if(f.selected&&f.input.value===f.selected[1]&&(!trainOnly||railIds.has(f.selected[0])))return f.selected;const q=fold(f.input.value);if(!q)return null;const matches=stops.filter(s=>fold(s[1])===q&&(!trainOnly||railIds.has(s[0])));if(matches.length===1){setStop(f,matches[0]);return matches[0];}return null;}
  function showMessage(title,text,loading=false){result.replaceChildren();const pane=make('div','panel '+(loading?'j-loading':'journey-empty'));if(loading){pane.append(make('div','spinner'));pane.append(make('strong','',title));}else{pane.append(make('h3','',title),make('p','',text));}result.append(pane);}
  function endLoading(){find.disabled=false;find.removeAttribute('aria-busy');result.setAttribute('aria-busy','false');}
+ function resetLive(){liveRequest++;livePanel.hidden=true;liveButton.disabled=false;liveStatus.textContent='';}
+ function renderCards(journeys,date,updates=new Map(),preserve=false){
+  const open=preserve?[...result.querySelectorAll('.j-card')].map(c=>c.open):[];
+  const cards=make('div','j-cards');journeys.forEach((j,i)=>cards.append(makeCard(j,stops,date,!!open[i],openTrip,updates)));result.replaceChildren(cards);
+ }
+ liveButton.addEventListener('click',async()=>{
+  if(!requestContext||!lastJourneys.length||!liveServices)return;
+  const id=++liveRequest, context=requestContext, journeys=lastJourneys, current=()=>id===liveRequest&&requestContext===context;
+  liveButton.disabled=true;liveStatus.textContent=t('Checking live departures…');
+  const updates=await checkJourneyLive(journeys,stops,catalog,context.date,luxClock(),{...liveServices,isCurrent:current});
+  if(!current())return;
+  renderCards(journeys,context.date,updates,true);liveButton.disabled=false;
+  const checked=luxClock();liveStatus.textContent=updates.size?t('Live departure updates found at {time} on {date}. Arrivals and transfers remain scheduled.',{time:fmtTime(checked.seconds),date:fmtDate(checked.date)}):t('No matching live updates available. Showing scheduled times.');
+ });
  function render(journeys,context){endLoading();lastJourneys=journeys;$('j-pagination').hidden=false;const {date,seconds,from,to}=context;
  $('j-result-title').textContent=journeys.length?plural(journeys.length,'{count} connection','{count} connections'):t('Connections');
  $('j-result-sub').textContent=t('{mode} · {preference} {date}, {time}',{mode:context.schoolOnly?t('School transport'):context.trainOnly?t('Trains'):t('Public transport'),preference:context.arriveBy?t('Arrive by'):t('Depart from'),date:dateText(date,seconds),time:fmtTime(seconds)});
+ if(context.lateOnly)$('j-result-sub').textContent+=' · '+t('Late hours only (22:00–06:00)');
  if(!journeys.length){showMessage(t('No connection found'),context.schoolOnly?t('No school-only connection found within 24 hours. Check the school calendar or switch to public transport.'):t('No scheduled journey found within 24 hours. Try another nearby stop or time.'));return;}
- const cards=make('div','j-cards');journeys.forEach(j=>cards.append(makeCard(j,stops,date,false,openTrip)));result.replaceChildren(cards);
+ renderCards(journeys,date);livePanel.hidden=!liveServices||!eligibleBoardings(journeys,stops,date,luxClock()).size;
  }
- function workerInstance(){if(worker)return worker;worker=new Worker('./routing-worker.js?v=19',{type:'module'});worker.onmessage=({data})=>{if(data.id!==activeRequest)return;if(data.type==='progress')showMessage(t(data.message),'',true);else if(data.type==='result')render(data.journeys,requestContext);else if(data.type==='error'){endLoading();showMessage(t('Could not calculate a journey'),t('The routing data may be unavailable. Check your connection and try again.'));}};worker.onerror=()=>{endLoading();showMessage(t('Could not calculate a journey'),t('Check your connection and try again.'));worker?.terminate();worker=null;};return worker;}
+ function workerInstance(){if(worker)return worker;worker=new Worker('./routing-worker.js?v=20',{type:'module'});worker.onmessage=({data})=>{if(data.id!==activeRequest)return;if(data.type==='progress')showMessage(t(data.message),'',true);else if(data.type==='result')render(data.journeys,requestContext);else if(data.type==='error'){endLoading();showMessage(t('Could not calculate a journey'),t('The routing data may be unavailable. Check your connection and try again.'));}};worker.onerror=()=>{endLoading();showMessage(t('Could not calculate a journey'),t('Check your connection and try again.'));worker?.terminate();worker=null;};return worker;}
  form.addEventListener('submit',async e=>{e.preventDefault();const page=pendingPage;pendingPage=null;closeAll();setError('');const from=resolve(fields.from),to=resolve(fields.to);if(!from||!to){setError(t('Select a stop from the suggestions for both start and destination.'));(!from?fields.from:fields.to).input.focus();return;}if(from[0]===to[0]){setError(t('Start and destination must be different stops.'));return;}let {date,seconds}=luxClock();if(later){if(!travelDate||!travelTime){setError(t('Choose a valid date and time.'));return;}date=travelDate;seconds=readTime(travelTime);}
- if(date<catalog.first||date>catalog.last){setError(t('Timetable coverage: {first} to {last}. Choose a date within this range.',{first:fmtDate(catalog.first),last:fmtDate(catalog.last)}));return;}const options={from:index.get(from[0]),to:index.get(to[0]),date:page?.date??date,seconds:page?.seconds??seconds,page:page?.page,walk:$('j-walk').checked,includeSchool:$('j-school').checked,schoolOnly,trainOnly,arriveBy};requestContext=options;$('j-pagination').hidden=true;lastJourneys=[];rememberJourney(from[0],to[0]);const id=++activeRequest;find.disabled=true;find.setAttribute('aria-busy','true');result.setAttribute('aria-busy','true');$('j-result-title').textContent=t('Connections');$('j-result-sub').textContent=`${from[1]} → ${to[1]}`;showMessage(t('Loading the route network…'),'',true);
+ if(date<catalog.first||date>catalog.last){setError(t('Timetable coverage: {first} to {last}. Choose a date within this range.',{first:fmtDate(catalog.first),last:fmtDate(catalog.last)}));return;}resetLive();const options={from:index.get(from[0]),to:index.get(to[0]),date:page?.date??date,seconds:page?.seconds??seconds,page:page?.page,walk:$('j-walk').checked,includeSchool:$('j-school').checked,lateOnly:$('j-late').checked,schoolOnly,trainOnly,arriveBy};requestContext=options;$('j-pagination').hidden=true;lastJourneys=[];rememberJourney(from[0],to[0]);const id=++activeRequest;find.disabled=true;find.setAttribute('aria-busy','true');result.setAttribute('aria-busy','true');$('j-result-title').textContent=t('Connections');$('j-result-sub').textContent=`${from[1]} → ${to[1]}`;showMessage(t('Loading the route network…'),'',true);
  try{workerInstance().postMessage({type:'plan',id,options});}catch{if(id===activeRequest){endLoading();showMessage(t('Could not calculate a journey'),t('Check your connection and try again.'));}}
 
  });
@@ -81,7 +110,7 @@ export function initPlanner(stops,catalog,getFavorites,openTrip){
  function button(label,fn,cls='secondary',aria=label){const b=make('button',cls,label);b.type='button';b.setAttribute('aria-label',aria);b.addEventListener('click',fn);return b;}
  function launchSaved(j){
   if(!validateSaved(j)){say(t('This saved journey uses a stop that is no longer available.'));return;}
-  later=false;arriveBy=false;pendingPage=null;selectMode(j.mode,false);setStop(fields.from,stops[index.get(j.from)]);setStop(fields.to,stops[index.get(j.to)]);$('j-walk').checked=j.walk;$('j-school').checked=j.includeSchool;refreshTimeLabel();closeAll();form.requestSubmit();
+  later=false;arriveBy=false;pendingPage=null;selectMode(j.mode,false);setStop(fields.from,stops[index.get(j.from)]);setStop(fields.to,stops[index.get(j.to)]);$('j-walk').checked=j.walk;$('j-school').checked=j.includeSchool;$('j-late').checked=!!j.lateOnly;refreshTimeLabel();closeAll();form.requestSubmit();
  }
  function openEditor(j){
   editing=j;saveError.hidden=true;$('saved-journey-dialog-title').textContent=t(j.type==='rename'?'Rename journey':'Save journey');
@@ -107,7 +136,7 @@ export function initPlanner(stops,catalog,getFavorites,openTrip){
  $('j-save').addEventListener('click',()=>{
   closeAll();const from=resolve(fields.from),to=resolve(fields.to);
   if(!from||!to||from[0]===to[0]){setError(t('Select a stop from the suggestions for both start and destination.'));return;}
-  openEditor({type:'add',id:globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),name:(from[1]+' → '+to[1]).slice(0,80),from:from[0],to:to[0],mode:schoolOnly?'school':trainOnly?'train':'public',walk:$('j-walk').checked,includeSchool:$('j-school').checked});
+  openEditor({type:'add',id:globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),name:(from[1]+' → '+to[1]).slice(0,80),from:from[0],to:to[0],mode:schoolOnly?'school':trainOnly?'train':'public',walk:$('j-walk').checked,includeSchool:$('j-school').checked,lateOnly:$('j-late').checked});
  });
  $('saved-journey-close').addEventListener('click',()=>saveDialog.close());
  $('saved-journey-form').addEventListener('submit',e=>{e.preventDefault();if(!editing)return;
@@ -117,6 +146,6 @@ export function initPlanner(stops,catalog,getFavorites,openTrip){
  });
  renderSaved();
  const saved=restoreJourney();if(saved){setStop(fields.from,stops.find(s=>s[0]===saved[0]));setStop(fields.to,stops.find(s=>s[0]===saved[1]));}find.disabled=false;
- function clearPersonal(){if(saveDialog.open)saveDialog.close();editing=null;managing=false;renderSaved();say('');activeRequest++;locationRequest++;worker?.terminate();worker=null;requestContext=null;pendingPage=null;lastJourneys=[];endLoading();setStop(fields.from,null);setStop(fields.to,null);$('j-locate').disabled=false;$('j-locate').textContent=t('Use nearest stop as start');$('j-pagination').hidden=true;$('j-result-title').textContent=t('Connections');$('j-result-sub').textContent='';showMessage(t('Plan a journey'),t('Choose a start and destination to find connections.'));}
+ function clearPersonal(){if(saveDialog.open)saveDialog.close();editing=null;managing=false;renderSaved();say('');activeRequest++;locationRequest++;resetLive();$('j-late').checked=false;worker?.terminate();worker=null;requestContext=null;pendingPage=null;lastJourneys=[];endLoading();setStop(fields.from,null);setStop(fields.to,null);$('j-locate').disabled=false;$('j-locate').textContent=t('Use nearest stop as start');$('j-pagination').hidden=true;$('j-result-title').textContent=t('Connections');$('j-result-sub').textContent='';showMessage(t('Plan a journey'),t('Choose a start and destination to find connections.'));}
  return{clearPersonal,reloadSaved:renderSaved,forgetJourney:clearPersonal,setStart:stop=>setStop(fields.from,stop),setDestination:stop=>setStop(fields.to,stop),focusStart:()=>fields.from.input.focus(),focusDestination:()=>fields.to.input.focus()};
 }

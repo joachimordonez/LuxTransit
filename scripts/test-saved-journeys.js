@@ -27,3 +27,8 @@ test('malformed, duplicated, overly long and failed writes are rejected',()=>{
  assert.equal(updateSavedJourneys(journey('extra'),s),false);
  assert.equal(updateSavedJourneys(journey('x'),{getItem:()=>null,setItem(){throw Error('quota')}}),false);
 });
+test('late-hours preference round trips, while existing saved journeys remain valid',()=>{
+ const s=storage();assert.ok(updateSavedJourneys(journey('old'),s));assert.ok(updateSavedJourneys({...journey('late'),lateOnly:true},s));
+ assert.equal(savedJourneys(s)[0].lateOnly,undefined);assert.equal(savedJourneys(s)[1].lateOnly,true);
+ writeLocal('savedJourneys',[{...savedJourneys(s)[1],lateOnly:'true'}],s);assert.equal(savedJourneys(s).length,0);
+});

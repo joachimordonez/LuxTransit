@@ -30,7 +30,7 @@ export function savedJourneys(storage){
  const value=readLocal('savedJourneys',[],storage),seen=new Set();
  if(!Array.isArray(value))return [];
  return value.filter(j=>{
-  if(!j||typeof j.id!=='string'||!j.id||j.id.length>80||seen.has(j.id)||typeof j.name!=='string'||!j.name.trim()||j.name.length>80||typeof j.from!=='string'||typeof j.to!=='string'||j.from===j.to||j.from.length>100||j.to.length>100||!['public','school','train'].includes(j.mode)||typeof j.walk!=='boolean'||typeof j.includeSchool!=='boolean')return false;
+  if(!j||typeof j.id!=='string'||!j.id||j.id.length>80||seen.has(j.id)||typeof j.name!=='string'||!j.name.trim()||j.name.length>80||typeof j.from!=='string'||typeof j.to!=='string'||j.from===j.to||j.from.length>100||j.to.length>100||!['public','school','train'].includes(j.mode)||typeof j.walk!=='boolean'||typeof j.includeSchool!=='boolean'||(j.lateOnly!==undefined&&typeof j.lateOnly!=='boolean'))return false;
   seen.add(j.id);return true;
  }).slice(0,MAX_SAVED_JOURNEYS);
 }
@@ -39,7 +39,7 @@ export function updateSavedJourneys(action,storage){
  if(action.type==='add'){
   const name=String(action.name??'').trim();
   if(items.length>=MAX_SAVED_JOURNEYS||!name||name.length>80||i>=0||typeof action.id!=='string'||!action.id||action.id.length>80||typeof action.from!=='string'||typeof action.to!=='string'||!action.from||!action.to||action.from.length>100||action.to.length>100||action.from===action.to||!['public','school','train'].includes(action.mode))return false;
-  items.push({id:action.id,name,from:action.from,to:action.to,mode:action.mode,walk:!!action.walk,includeSchool:!!action.includeSchool});
+  items.push({id:action.id,name,from:action.from,to:action.to,mode:action.mode,walk:!!action.walk,includeSchool:!!action.includeSchool,...(action.lateOnly?{lateOnly:true}:{})});
  }else if(i<0)return false;
  else if(action.type==='rename'){
   const name=String(action.name??'').trim();if(!name||name.length>80)return false;items[i]={...items[i],name};

@@ -1,4 +1,5 @@
 export const DAY=86400;
+export const isLateHour=seconds=>{const time=((seconds%DAY)+DAY)%DAY;return time>=22*3600||time<6*3600;};
 const clockFormatter=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Luxembourg',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 export const luxClock=(now=new Date())=>{const parts=Object.fromEntries(clockFormatter.formatToParts(now).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));return {date:`${parts.year}-${parts.month}-${parts.day}`,time:`${parts.hour}:${parts.minute}`,seconds:Number(parts.hour)*3600+Number(parts.minute)*60+Number(parts.second)};};
 const dayMillis=d=>Date.parse(`${d}T00:00:00Z`);
@@ -25,13 +26,13 @@ export function nextDepartures(groups,catalog,baseDate,seconds,filter='all',limi
   if(line&&fold(route[0]).replace(/ /g,'')!==fold(line).replace(/ /g,''))continue;
   if(filter!=='all'&&!special&&kind!==filter)continue;
   if((filter==='school'||filter==='night')&&category!==filter)continue;
-  if(filter==='late'&&kind!=='bus')continue;
+  if(filter==='late'&&!['bus','train','tram'].includes(kind))continue;
   const service=catalog.services[sid];
   for(let offset=-lookback;offset<=3;offset++){
    const idx=anchor+offset;if(idx<0||idx>=service.length||service[idx]!=='1')continue;
    for(const [i,t] of times.entries()){
     const absolute=t+offset*DAY;if(absolute<seconds||absolute>=until)continue;
-    if(filter==='late'&&(absolute%DAY>=6*3600&&absolute%DAY<22*3600))continue;
+    if(filter==='late'&&!isLateHour(absolute))continue;
     const raw=tripRefs?.[i]??[], refs=typeof raw[0]==='number'?[raw]:[...raw];
     hits.push({line:route[0],kind,category,agency:route[2],head:catalog.heads[hid],absolute,pickup,rid,sid,scheduled:t,serviceOffset:offset,refs});
    }

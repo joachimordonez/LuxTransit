@@ -1,4 +1,4 @@
-import {DAY,daysBetween,shiftDate,fold} from './timetable.js?v=19';
+import {DAY,daysBetween,shiftDate,fold} from './timetable.js?v=20';
 
 export const LIVE_API='https://luxtransit-api.joachimordonez.workers.dev';
 export const LIVE_LOOKBACK=2*3600;
@@ -104,10 +104,10 @@ function index(items,keyFn){
 }
 // Match by line, scheduled minute AND destination. Ambiguous matches in either
 // dataset remain scheduled. Keep the original GTFS time and trip references.
-export function mergeLiveBoard(departures,liveItems,baseDate,nowSeconds,allScheduled=departures,limit=150){
+export function annotateLiveDepartures(departures,liveItems,baseDate,allScheduled=departures){
  const liveIndex=index(liveItems,item=>key(item.line,item.direction,absolute(item.planned,baseDate)));
  const scheduledIndex=index(allScheduled,item=>key(item.line,item.head,item.absolute));
- const merged=departures.flatMap(item=>{
+ return departures.map(item=>{
   const k=key(item.line,item.head,item.absolute),matches=liveIndex.get(k);
   let live=null;
   if(matches?.length===1&&scheduledIndex.get(k)?.length===1){
@@ -122,9 +122,13 @@ export function mergeLiveBoard(departures,liveItems,baseDate,nowSeconds,allSched
     }
    }
   }
-  if(item.absolute<nowSeconds&&(!live||live.cancelled))return [];
-  if(live&&!live.cancelled&&live.actualAbsolute<nowSeconds)return [];
-  return [live?{...item,live}:item];
+  return live?{...item,live}:item;
+ });
+}
+export function mergeLiveBoard(departures,liveItems,baseDate,nowSeconds,allScheduled=departures,limit=150){
+ const merged=annotateLiveDepartures(departures,liveItems,baseDate,allScheduled).filter(item=>{
+  if(item.absolute<nowSeconds&&(!item.live||item.live.cancelled))return false;
+  return !item.live||item.live.cancelled||item.live.actualAbsolute>=nowSeconds;
  });
  const time=item=>item.live&&!item.live.cancelled?item.live.actualAbsolute:item.absolute;
  return merged.sort((a,b)=>time(a)-time(b)||a.absolute-b.absolute).slice(0,limit);
